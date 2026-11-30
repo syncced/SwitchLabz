@@ -1,33 +1,55 @@
+const shellPathLeft = 'M100 0H52C20 0 0 22 0 58v184c0 36 20 58 52 58h48Z';
+const shellPathRight = 'M0 0h48c32 0 52 22 52 58v184c0 36-20 58-52 58H0Z';
+
+function Stick({ cx, cy }: { cx: number; cy: number }) {
+  return <g>
+    <circle cx={cx} cy={cy} r="27" className="jc-well" />
+    <circle cx={cx} cy={cy} r="20" fill="url(#jc-stick)" className="jc-stick-edge" />
+    <circle cx={cx} cy={cy} r="13" className="jc-stick-top" />
+    <circle cx={cx - 4} cy={cy - 5} r="5" className="jc-gloss" />
+  </g>;
+}
+function Button4({ cx, cy, labels }: { cx: number; cy: number; labels: [string, string, string, string] }) {
+  const pos = [[0, -21], [21, 0], [0, 21], [-21, 0]] as const;
+  return <g>{pos.map(([dx, dy], i) => <g key={i}>
+    <circle cx={cx + dx} cy={cy + dy} r="10.5" fill="url(#jc-button)" className="jc-button-edge" />
+    <text x={cx + dx} y={cy + dy + 3.5} className="jc-label" transform={`rotate(-90 ${cx + dx} ${cy + dy})`}>{labels[i]}</text>
+  </g>)}</g>;
+}
+
 export function JoyconArt() {
   return (
-    <svg className="controller-art" viewBox="0 0 430 340" role="img" aria-label="Cyan and coral Nintendo Switch Joy-Con controllers slowly sliding in opposite directions">
+    <svg className="controller-art" viewBox="0 0 430 340" role="img" aria-label="Cyan and coral Nintendo Switch Joy-Con controllers lying sideways and slowly sliding in opposite directions">
+      <defs>
+        <linearGradient id="jc-cyan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" className="stop-cyan-light" /><stop offset="0.55" className="stop-cyan" /><stop offset="1" className="stop-cyan-dark" /></linearGradient>
+        <linearGradient id="jc-coral" x1="1" y1="0" x2="0" y2="0"><stop offset="0" className="stop-coral-light" /><stop offset="0.55" className="stop-coral" /><stop offset="1" className="stop-coral-dark" /></linearGradient>
+        <radialGradient id="jc-stick" cx="0.4" cy="0.35" r="0.7"><stop offset="0" className="stop-btn-light" /><stop offset="1" className="stop-btn-dark" /></radialGradient>
+        <radialGradient id="jc-button" cx="0.4" cy="0.35" r="0.75"><stop offset="0" className="stop-btn-light" /><stop offset="1" className="stop-btn-dark" /></radialGradient>
+      </defs>
       <g className="joycon-left">
-        <path className="joycon-rail" d="M189 57h11v229h-11z" />
-        <path className="joycon-shell-left" d="M155 51h35v240h-34c-32 0-51-20-51-52V105c0-34 18-54 50-54Z" />
-        <path d="M154 55h31" className="joycon-highlight" />
-        <rect x="170" y="72" width="13" height="4" rx="1" className="joycon-cut" />
-        <circle className="joycon-control" cx="148" cy="114" r="24" />
-        <circle className="joycon-stick" cx="148" cy="113" r="18" />
-        <circle className="joycon-highlight" cx="148" cy="113" r="14" />
-        <g className="joycon-control"><circle cx="148" cy="166" r="9"/><circle cx="129" cy="185" r="9"/><circle cx="167" cy="185" r="9"/><circle cx="148" cy="204" r="9"/></g>
-        <g className="joycon-label"><path d="m145 168 3-5 3 5z"/><path d="m131 182-5 3 5 3z"/><path d="m165 182 5 3-5 3z"/><path d="m145 202 3 5 3-5z"/></g>
-        <rect className="joycon-control" x="157" y="234" width="13" height="13" rx="2" />
-        <circle className="joycon-highlight" cx="163.5" cy="240.5" r="4" />
-        <path d="M111 105c0-28 15-46 37-48" fill="none" className="joycon-highlight" />
+        <g transform="translate(62 152) rotate(-90)">
+          <path d={shellPathLeft} fill="url(#jc-cyan)" className="jc-shell-cyan" />
+          <rect x="96" y="6" width="8" height="288" rx="2" className="jc-rail" />
+          <path d="M8 60C8 30 24 10 52 8" className="jc-rim" />
+          <rect x="70" y="22" width="16" height="5" rx="2" className="jc-small" />
+          <Stick cx={50} cy={78} />
+          <Button4 cx={50} cy={160} labels={['', '', '', '']} />
+          {[[50, 139, 0], [71, 160, 90], [50, 181, 180], [29, 160, 270]].map(([x, y, r]) => <path key={r} d={`M${x! - 3.5} ${y! + 2}l3.5-5 3.5 5z`} className="jc-arrow" transform={`rotate(${r! + 90} ${x} ${y})`} />)}
+          <rect x="58" y="224" width="15" height="15" rx="3" className="jc-small" />
+          <circle cx="65.5" cy="231.5" r="4.5" className="jc-capture" />
+        </g>
       </g>
       <g className="joycon-right">
-        <path className="joycon-rail" d="M234 48h11v229h-11z" />
-        <path className="joycon-shell-right" d="M244 43h34c33 0 51 20 51 54v134c0 32-19 52-51 52h-34Z" />
-        <path d="M249 47h28" className="joycon-highlight" />
-        <path d="M254 67h13m-6.5-6.5v13" fill="none" stroke="var(--controller-edge)" strokeWidth="4" />
-        <g className="joycon-control"><circle cx="285" cy="85" r="9"/><circle cx="266" cy="104" r="9"/><circle cx="304" cy="104" r="9"/><circle cx="285" cy="123" r="9"/></g>
-        <g className="joycon-label"><text x="285" y="89">X</text><text x="266" y="108">Y</text><text x="304" y="108">A</text><text x="285" y="127">B</text></g>
-        <circle className="joycon-control" cx="285" cy="178" r="24" />
-        <circle className="joycon-stick" cx="285" cy="177" r="18" />
-        <circle className="joycon-highlight" cx="285" cy="177" r="14" />
-        <circle className="joycon-control" cx="268" cy="234" r="10" />
-        <path className="joycon-label" d="m262 233 6-5 6 5h-2v7h-8v-7z" />
-        <path d="M323 96c0-28-15-46-37-48" fill="none" className="joycon-highlight" />
+        <g transform="translate(368 188) rotate(90)">
+          <path d={shellPathRight} fill="url(#jc-coral)" className="jc-shell-coral" />
+          <rect x="-4" y="6" width="8" height="288" rx="2" className="jc-rail" />
+          <path d="M92 60C92 30 76 10 48 8" className="jc-rim" />
+          <path d="M16 24h14m-7-7v14" className="jc-plus" />
+          <Button4 cx={50} cy={80} labels={['X', 'A', 'B', 'Y']} />
+          <Stick cx={50} cy={162} />
+          <circle cx="36" cy="228" r="10" className="jc-small" />
+          <circle cx="36" cy="228" r="5.5" className="jc-home" />
+        </g>
       </g>
     </svg>
   );

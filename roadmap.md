@@ -4,6 +4,7 @@
 - [x] Organized guides: getting started, softmod vs hardware mod, compatibility, wireless setup, safety, FAQ.
 - [x] Browser tools: RCM payload injector, theme wallpaper cropper, Emuiibo ZIP builder, release checker.
 - [x] Local connection panels: HTTP file browser, relay toggles, stream and telemetry readings.
+- [x] Serial number checker, risks section, prose guides, compatibility table.
 - [ ] Test the USB injector with a real unpatched V1 in RCM; this cannot be verified here.
 - [x] Use SwitchLab as the temporary name while the optional naming question is open.
 

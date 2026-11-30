@@ -34,3 +34,4 @@ use the editor.
 - Keep console integrations in browser-safe helpers and require explicit user connection; console USB and LAN access must happen on the visitor's device, not on the hosted server.
 - Show unsupported protocols and hardware requirements explicitly; never simulate a successful console connection, payload injection, file transfer, or live reading.
 - Keep the dashboard and its in-page guide sections at `/`, with reusable tools outside the route module; this preserves a single browsable workstation.
+- Serial patch-status ranges live in src/lib/serial-check.ts with tests; why: one source for the checker and its rules.

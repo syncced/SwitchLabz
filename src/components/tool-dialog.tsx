@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine, ExternalLink, FileImage, FolderOpen, LoaderCircle, Plug, Radio, RefreshCw, Send, Usb, Wifi } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { checkSerial, type SerialResult } from '@/lib/serial-check';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { browserUsb, centerCrop, checkReleases, createAmiiboZip, downloadBytes, figures, injectPayload, parseBridgeToggles, parseTelemetry, releaseProjects, requestRcmDevice, safeLocalUrl, THEME_HEIGHT, THEME_WIDTH, type BridgeToggle, type RcmDevice, type ReleaseInfo, type TelemetryReading } from '@/lib/console-tools';
+import { amiiboMetadata, browserUsb, centerCrop, checkReleases, createAmiiboZip, downloadBytes, figures, injectPayload, parseBridgeToggles, parseTelemetry, releaseProjects, requestRcmDevice, safeLocalUrl, THEME_HEIGHT, THEME_WIDTH, type BridgeToggle, type RcmDevice, type ReleaseInfo, type TelemetryReading } from '@/lib/console-tools';
 
-export type ToolId = 'payload' | 'files' | 'cheats' | 'themes' | 'amiibo' | 'monitor' | 'backups' | 'updates' | 'connect';
+export type ToolId = 'payload' | 'files' | 'cheats' | 'themes' | 'amiibo' | 'monitor' | 'backups' | 'updates' | 'serial' | 'connect';
 const toolDetails: Record<ToolId, { title: string; description: string }> = {
   payload: { title: 'RCM Payload Injector', description: 'Send your own trusted payload to an unpatched V1 Switch over USB.' },
   files: { title: 'Wireless File Hub', description: 'Access an HTTP file server on your own console, on your own network.' },
@@ -15,6 +16,7 @@ const toolDetails: Record<ToolId, { title: string; description: string }> = {
   monitor: { title: 'Live Screen & Telemetry', description: 'View a browser-compatible stream from your local SysDVR relay.' },
   backups: { title: 'Save Backup Vault', description: 'Browse the JKSV backups on your console’s local HTTP server.' },
   updates: { title: 'Firmware Update Checker', description: 'Check the latest official homebrew releases directly on GitHub.' },
+  serial: { title: 'Serial Number Checker', description: 'Find out whether your Switch is patched before you buy a jig or a modchip.' },
   connect: { title: 'Connect your Switch', description: 'Choose a USB tool or open a local wireless connection.' },
 };
 function errorMessage(error: unknown) { return error instanceof Error ? error.message : 'The connection could not be completed.'; }
@@ -28,6 +30,7 @@ export function ToolDialog({ tool, onChange, onConnected, releases, onReleases }
       {(tool === 'files' || tool === 'backups') && <FileTool key={tool} backup={tool === 'backups'} onConnected={onConnected} />}
       {tool === 'themes' && <ThemeTool onTransfer={() => onChange('files')} />}
       {tool === 'amiibo' && <AmiiboTool />}
+      {tool === 'serial' && <SerialTool />}
       {tool === 'cheats' && <BridgeTool />}
       {tool === 'monitor' && <MonitorTool />}
       {tool === 'updates' && <UpdatesTool releases={releases} onReleases={onReleases} />}
@@ -180,10 +183,18 @@ function AmiiboTool() {
     try { downloadBytes(createAmiiboZip(selected), 'switchlab-emuiibo.zip'); setStatus(`Created ${selected.length} figure folder${selected.length === 1 ? '' : 's'}. Extract the ZIP to the root of your SD card.`); }
     catch (error) { setStatus(errorMessage(error)); }
   }
+  function downloadJson() {
+    const figure = figures.find((f) => f.id === selected[0]);
+    if (!figure) return;
+    const uuid = Array.from(crypto.getRandomValues(new Uint8Array(10)));
+    uuid[0] = 4; uuid[7] = 0; uuid[8] = 0; uuid[9] = 0;
+    downloadBytes(new TextEncoder().encode(JSON.stringify(amiiboMetadata(figure, new Date(), uuid), null, 2)), 'amiibo.json', 'application/json');
+    setStatus(`Downloaded amiibo.json for ${figure.name}. Place it in /emuiibo/amiibo/<figure name>/ with an empty amiibo.flag file.`);
+  }
   return <div className="tool-form">
     <label className="field-label">Search figures<input type="search" className="field-input" placeholder="Search name or collection…" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
     <div className="amiibo-list">{figures.filter((f) => `${f.name} ${f.series}`.toLowerCase().includes(query.toLowerCase())).map((f) => <label className="amiibo-option" key={f.id}><input type="checkbox" checked={selected.includes(f.id)} onChange={(e) => setSelected(e.target.checked ? [...selected, f.id] : selected.filter((id) => id !== f.id))} /><span>{f.name}</span><small>{f.series}</small></label>)}{!figures.some((f) => `${f.name} ${f.series}`.toLowerCase().includes(query.toLowerCase())) && <p className="tool-note">No figures match your search.</p>}</div>
-    <Button onClick={generate} disabled={!selected.length}><ArrowDownToLine />Generate {selected.length || ''} figure{selected.length === 1 ? '' : 's'} ZIP</Button>
+    <div className="modal-actions"><Button onClick={generate} disabled={!selected.length}><ArrowDownToLine />Generate {selected.length || ''} figure{selected.length === 1 ? '' : 's'} ZIP</Button><Button variant="outline" onClick={downloadJson} disabled={selected.length !== 1}><ArrowDownToLine />Download amiibo.json</Button></div>
     <div className="tool-status" role="status">{status}</div>
     <p className="tool-note">Requires <a href="https://github.com/XorTroll/emuiibo" target="_blank" rel="noreferrer">Emuiibo and its Tesla overlay</a>. ZIPs contain amiibo.json, amiibo.flag, and areas.json under /emuiibo/amiibo/. Emuiibo generates owner Mii data on first load. No retail .bin dumps, keys, or game save data are included. Follow local laws and use only with software you own.</p>
   </div>;
@@ -301,4 +312,16 @@ function UpdatesTool({ releases, onReleases }: { releases: Record<string, Releas
     <p className="tool-note">Read each project’s release notes before updating. Back up the SD card, BOOT0/BOOT1, eMMC, and saves first. Match Fusée to Atmosphère, and confirm support for your installed system firmware.</p>
     <p className="tool-note">This checker does not automatically install firmware, redistribute signature patches, or create an unverified all-in-one bundle. There is no single official sigpatch source. Download only trusted, compatible components directly from their maintainers.</p>
   </div>;
+}
+
+function SerialTool() {
+  const [serial, setSerial] = useState('');
+  const [result, setResult] = useState<SerialResult | null>(null);
+  const labels: Record<SerialResult['status'], string> = { unpatched: 'Likely unpatched', 'possibly-patched': 'Possibly patched', patched: 'Patched', invalid: 'Not recognised' };
+  return <form className="tool-form" onSubmit={(e) => { e.preventDefault(); setResult(checkSerial(serial)); }}>
+    <label className="field-label">Serial number<input className="field-input font-mono uppercase" value={serial} onChange={(e) => setSerial(e.target.value)} placeholder="XAW10000000000" maxLength={20} autoComplete="off" /></label>
+    <Button type="submit" disabled={!serial.trim()}>Check my Switch</Button>
+    {result && <div className={`serial-result serial-${result.status}`} role="status"><strong>{labels[result.status]}</strong><span>{result.model}</span><p>{result.message}</p></div>}
+    <p className="tool-note">Find the serial in System Settings → System → Serial Information, or on the sticker beside the USB-C port. The check runs only in your browser; nothing is sent anywhere. Ranges are community-reported and refurbished or repaired consoles can differ.</p>
+  </form>;
 }
