@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application rules
+
+- Keep console integrations in browser-safe helpers and require explicit user connection; console USB and LAN access must happen on the visitor's device, not on the hosted server.
+- Show unsupported protocols and hardware requirements explicitly; never simulate a successful console connection, payload injection, file transfer, or live reading.
+- Keep the dashboard and its in-page guide sections at `/`, with reusable tools outside the route module; this preserves a single browsable workstation.
