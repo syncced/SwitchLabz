@@ -303,8 +303,9 @@
   .tool-icon { width: 29px; height: 29px; }
   .tool-icon svg { width: 16px; height: 16px; }
   .tool-badge { font-size: 8px; padding: 4px; }
+  .tool-card-footer { align-items: flex-start; flex-direction: column; justify-content: center; min-height: 56px; padding-top: 6px; }
   .tool-card-footer > span { font-size: 8px; }
-  .tool-open { font-size: 9px; gap: 3px; }
+  .tool-open { font-size: 10px; gap: 5px; height: 27px; }
   .tool-open svg { width: 10px; }
   .bottom-row { grid-template-columns: 1fr; gap: 21px; }
   .section-heading h2 { font-size: 16px; }
@@ -313,6 +314,11 @@
   .guide-chapters { grid-template-columns: 1fr; gap: 10px; }
   .guide-section > h2 { font-size: 22px; }
   .modal-tool { width: calc(100% - 24px); padding: 23px; }
+}
+@media (max-width: 360px) {
+  .hero-actions { flex-wrap: wrap; gap: 10px; }
+  .tool-card-top { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .version-badge { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
