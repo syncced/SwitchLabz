@@ -177,7 +177,7 @@ function AmiiboTool() {
   const [status, setStatus] = useState('6 figures available · Rise & Sunbreak collection');
   function generate() {
     if (!selected.length) return;
-    try { downloadBytes(createAmiiboZip(selected), 'nx-dock-emuiibo.zip'); setStatus(`Created ${selected.length} figure folder${selected.length === 1 ? '' : 's'}. Extract the ZIP to the root of your SD card.`); }
+    try { downloadBytes(createAmiiboZip(selected), 'switchlab-emuiibo.zip'); setStatus(`Created ${selected.length} figure folder${selected.length === 1 ? '' : 's'}. Extract the ZIP to the root of your SD card.`); }
     catch (error) { setStatus(errorMessage(error)); }
   }
   return <div className="tool-form">

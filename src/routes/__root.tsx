@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "NX Dock — Your Switch, unlocked" },
+      { title: "SwitchLab — Your Switch, unlocked" },
       { name: "description", content: "A home for Nintendo Switch homebrew, console tools, and clear modding guides." },
-      { name: "author", content: "NX Dock" },
-      { property: "og:title", content: "NX Dock — Your Switch, unlocked" },
+      { name: "author", content: "SwitchLab" },
+      { property: "og:title", content: "SwitchLab — Your Switch, unlocked" },
       { property: "og:description", content: "A home for Nintendo Switch homebrew, console tools, and clear modding guides." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
