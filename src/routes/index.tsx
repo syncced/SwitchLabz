@@ -2,7 +2,8 @@ import { SwitchLogo } from '@/components/switch-logo';
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { TileRow } from '@/components/tile-row';
-import { BatteryFull, Search } from 'lucide-react';
+import { BatteryFull, Github, Search } from 'lucide-react';
+import { REPO_URL } from '@/lib/site';
 import { ArrowDownToLine, ArrowRight, BookOpen, Box, Cable, ChevronRight, CircleCheck, CircleHelp, Code2, Download, ExternalLink, FileArchive, FolderOpen, Gamepad2, HardDrive, Heart, House, Image, Info, ScanSearch, TriangleAlert, Menu, MonitorPlay,  Radio, Rocket, ShieldCheck, SlidersHorizontal, Sparkles, Usb, Wifi, X, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { JoyconArt } from '@/components/joycon-art';
@@ -76,7 +77,7 @@ function Index() {
     <div className="workspace">
       <header className="topbar">
         <Button size="icon" variant="ghost" className="menu-toggle" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
-        <div className="breadcrumb"><House /><span>Workspace</span><ChevronRight /><strong>Overview</strong></div>
+        <div className="breadcrumb"><House /><span>Workspace</span><ChevronRight /><strong>Overview</strong>{REPO_URL ? <a href={REPO_URL} target="_blank" rel="noreferrer" className="repo-link" aria-label="View SwitchLab source on GitHub" title="View source on GitHub"><Github size={16} /></a> : <span className="repo-link is-pending" title="GitHub repository coming soon" aria-label="GitHub repository coming soon"><Github size={16} /></span>}</div>
         <div className="topbar-right"><span className="local-label"><span className={`status-dot ${connected ? '' : 'offline'}`} />{connected ? 'HTTP server reached' : 'No console connected'}</span><Button variant="outline" className="connect-button" onClick={() => setTool('connect')}><Cable />Connect Switch</Button><a href="#faq" aria-label="Help and frequently asked questions" className="hidden sm:block text-muted-foreground"><CircleHelp size={17} /></a></div>
       </header>
       <main className="main-content">

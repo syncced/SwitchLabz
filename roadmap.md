@@ -29,3 +29,4 @@
 - Real local HTTP browsing/upload and WebSocket command/telemetry flows passed against temporary local services, not a physical Switch.
 - GitHub release checks succeeded previously; hardware payload delivery still requires a real unpatched V1.
 - [ ] Logo: find what 'NOPE' objects to and fix it
+- [ ] Connect GitHub (Project settings → Git), make the repo public, then set REPO_URL so the Overview icon links to it.

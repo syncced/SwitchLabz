@@ -41,3 +41,4 @@ use the editor.
 - Hero Joy-Cons are baked from inline SVG into images on mount and animated as HTML layers; why: moving live SVG flickered and stuttered.
 - Every tool opens from a home-menu tile into a Dialog overlay with a "B Back" button; lab tools are registered in labTools in src/components/lab/lab-sections.tsx; why: keeps the page a tile grid instead of stacked forms.
 - Tool rows on / render through src/components/tile-row.tsx (TileRow) for both toolkit and workbench; why: one carousel, cover art and filter implementation.
+- GitHub repo URL for the Overview icon lives in src/lib/site.ts (REPO_URL); why: one place to set it once the repo exists.

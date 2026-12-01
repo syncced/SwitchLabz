@@ -1,0 +1,21 @@
+SwitchLab — Proprietary Source-Available License
+
+Copyright (c) 2026 Harry. All rights reserved.
+
+The source code in this repository is published for viewing and reference only.
+
+You MAY:
+  - read and browse the code on GitHub;
+  - open issues and suggest changes through pull requests.
+
+You MAY NOT, without prior written permission from the copyright holder:
+  - copy, download for reuse, modify, merge, publish, distribute, sublicense or sell
+    any part of this code or its designs, artwork or logos;
+  - host this site, or a derivative of it, anywhere;
+  - use this code to train machine-learning models.
+
+Third-party components keep their own licenses (see THIRD_PARTY_NOTICES.md).
+Nintendo Switch, Joy-Con and related names are trademarks of Nintendo; SwitchLab is
+not affiliated with or endorsed by Nintendo.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

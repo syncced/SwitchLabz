@@ -615,3 +615,8 @@ p { text-wrap: pretty; }
 .console-filter input:focus { border-color: var(--sw-cyan); box-shadow: 0 0 0 3px color-mix(in oklab, var(--sw-cyan) 30%, transparent); }
 @media (max-width: 640px) { .tile-track { grid-auto-columns: 168px; } .console-bar { gap: 12px; padding: 10px 14px; margin: 20px -14px 0; } .console-bar .label { display: none; } }
 @media (prefers-reduced-motion: reduce) { .game-tile:hover, .game-tile:focus-visible { animation: none; transform: none; } }
+
+/* GitHub link beside the Overview breadcrumb */
+.repo-link { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-left: 6px; border-radius: 8px; color: var(--muted-foreground); border: 1px solid rgba(255,255,255,.08); transition: color .15s, border-color .15s, background .15s; }
+a.repo-link:hover { color: #fff; border-color: #00c3e3; background: rgba(0,195,227,.08); }
+.repo-link.is-pending { opacity: .45; cursor: default; }
