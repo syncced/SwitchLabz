@@ -145,7 +145,8 @@
 .hero-link svg { width: 12px; }
 .hero-art { position: absolute; right: 18px; top: 0; width: 44%; height: 315px; z-index: 1; }
 .controller-art { position: relative; width: 100%; height: 100%; }
-.joycon-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; transform: translate3d(0,0,0); animation: 4s cubic-bezier(.45, .05, .55, .95) infinite alternate both; }
+.joycon-layer { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; transform: translate3d(0,0,0); animation: 4s cubic-bezier(.45, .05, .55, .95) infinite alternate both; }
+.joycon-svg { display: block; width: 100%; height: 100%; overflow: visible; user-select: none; pointer-events: none; }
 .joycon-left { animation-name: jc-slide-left; }
 .joycon-right { animation-name: jc-slide-right; }
 .jc-shell-cyan { stroke: var(--cyan-dark); stroke-width: 1.5; }

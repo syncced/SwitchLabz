@@ -38,3 +38,4 @@ use the editor.
 - Workbench tools live in src/components/lab/ with logic in src/lib/sd-pack.ts and src/lib/pro-tools.ts (tested in src/test/pro-tools.test.ts); why: keeps the route module small.
 - GitHub release assets for the SD pack go through /api/release-asset, which only serves repos listed in packComponents; why: GitHub downloads lack CORS, and the whitelist stops it becoming an open proxy.
 - The SD pack uses fflate, not JSZip; why: fflate is already bundled for amiibo ZIPs.
+- Hero Joy-Cons are baked from inline SVG into images on mount and animated as HTML layers; why: moving live SVG flickered and stuttered.

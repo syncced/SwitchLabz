@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+
 const shellPathLeft = 'M100 0H52C20 0 0 22 0 58v184c0 36 20 58 52 58h48Z';
 const shellPathRight = 'M0 0h48c32 0 52 22 52 58v184c0 36-20 58-52 58H0Z';
 
@@ -17,10 +19,38 @@ function Button4({ cx, cy, labels, sfx = '' }: { cx: number; cy: number; labels:
   </g>)}</g>;
 }
 
+const paintProps = ['fill', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'opacity', 'stop-color', 'font', 'text-anchor'] as const;
+
+/** Bakes the CSS-styled SVG into a standalone image so the browser moves a finished bitmap instead of redrawing vectors each frame. */
+function snapshot(svg: SVGSVGElement): string {
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  const src = svg.querySelectorAll('*');
+  clone.querySelectorAll('*').forEach((el, i) => {
+    const cs = getComputedStyle(src[i]!);
+    el.setAttribute('style', paintProps.map((k) => `${k}:${cs.getPropertyValue(k)}`).join(';'));
+    el.removeAttribute('class');
+  });
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const box = svg.getBoundingClientRect();
+  clone.setAttribute('width', String(Math.round(box.width * 2)));
+  clone.setAttribute('height', String(Math.round(box.height * 2)));
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`;
+}
+
 export function JoyconArt() {
+  const leftRef = useRef<HTMLDivElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+  const [leftImg, setLeftImg] = useState<string | null>(null);
+  const [rightImg, setRightImg] = useState<string | null>(null);
+  useEffect(() => {
+    const l = leftRef.current?.querySelector('svg');
+    const r = rightRef.current?.querySelector('svg');
+    if (l) setLeftImg(snapshot(l));
+    if (r) setRightImg(snapshot(r));
+  }, []);
   return (
     <div className="controller-art" role="img" aria-label="Cyan and coral Nintendo Switch Joy-Con controllers lying sideways and slowly sliding in opposite directions">
-      <svg className="joycon-layer joycon-left" viewBox="0 0 430 340" aria-hidden="true">
+      <div className="joycon-layer joycon-left" ref={leftRef}>{leftImg ? <img src={leftImg} alt="" className="joycon-svg" draggable={false} /> : <svg className="joycon-svg" viewBox="0 0 430 340" aria-hidden="true">
       <defs>
         <linearGradient id="jc-cyan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" className="stop-cyan-light" /><stop offset="0.55" className="stop-cyan" /><stop offset="1" className="stop-cyan-dark" /></linearGradient>
         <radialGradient id="jc-stick" cx="0.4" cy="0.35" r="0.7"><stop offset="0" className="stop-btn-light" /><stop offset="1" className="stop-btn-dark" /></radialGradient>
@@ -42,8 +72,8 @@ export function JoyconArt() {
           <circle cx="65.5" cy="231.5" r="4.5" className="jc-capture" />
         </g>
       </g>
-      </svg>
-      <svg className="joycon-layer joycon-right" viewBox="0 0 430 340" aria-hidden="true">
+      </svg>}</div>
+      <div className="joycon-layer joycon-right" ref={rightRef}>{rightImg ? <img src={rightImg} alt="" className="joycon-svg" draggable={false} /> : <svg className="joycon-svg" viewBox="0 0 430 340" aria-hidden="true">
       <defs>
         <linearGradient id="jc-coral" x1="1" y1="0" x2="0" y2="0"><stop offset="0" className="stop-coral-light" /><stop offset="0.55" className="stop-coral" /><stop offset="1" className="stop-coral-dark" /></linearGradient>
         <radialGradient id="jc-stick-r" cx="0.4" cy="0.35" r="0.7"><stop offset="0" className="stop-btn-light" /><stop offset="1" className="stop-btn-dark" /></radialGradient>
@@ -64,7 +94,7 @@ export function JoyconArt() {
           <circle cx="36" cy="228" r="5.5" className="jc-home" />
         </g>
       </g>
-      </svg>
+      </svg>}</div>
     </div>
   );
 }
