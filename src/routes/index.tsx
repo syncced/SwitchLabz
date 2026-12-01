@@ -69,10 +69,9 @@ function Index() {
       <main className="main-content">
         <div className="page-heading"><div><div className="eyebrow">A LITTLE HOMEBREW. A LOT OF POSSIBILITY.</div><h1>Your modding workspace<span className="text-success">.</span></h1><p>All your Switch tools. One place to make it yours.</p></div><span className="version-badge">SWITCHLAB / 01</span></div>
         <section className={`hero ${animationPaused ? 'animation-paused' : ''}`} aria-label="Welcome to SwitchLab">
-          <div className="hero-grid" />
           <div className="hero-copy"><div className="hero-kicker"><span className="status-dot" />WELCOME TO SWITCHLAB</div><h2>Your Switch.<br /><span>New possibilities.</span></h2><p>A home for homebrew. Explore, personalize, and get more from the console you already love.</p><div className="hero-actions"><Button asChild className="hero-cta"><a href="#getting-started" onClick={() => jump('getting-started')}>Let’s get started<ArrowRight /></a></Button><a href="#toolkit" className="hero-link">Explore the toolkit<ChevronRight /></a></div></div>
           <div className="hero-art"><JoyconArt /></div>
-          <Button variant="ghost" size="icon" className="animation-button" title={animationPaused ? 'Play background animation' : 'Pause background animation'} aria-label={animationPaused ? 'Play background animation' : 'Pause background animation'} onClick={() => setAnimationPaused(!animationPaused)}>{animationPaused ? <Play /> : <Pause />}</Button>
+          <Button variant="ghost" size="icon" className="animation-button" title={animationPaused ? 'Play Joy-Con animation' : 'Pause Joy-Con animation'} aria-label={animationPaused ? 'Play Joy-Con animation' : 'Pause Joy-Con animation'} onClick={() => setAnimationPaused(!animationPaused)}>{animationPaused ? <Play /> : <Pause />}</Button>
           <span className="hero-caption">A LITTLE FREEDOM GOES A LONG WAY.</span>
         </section>
         <div className="trust-strip"><span><ShieldCheck />Your files stay yours</span><span><Usb />Browser-based tools</span><span><Code2 />Powered by homebrew</span><span><Heart />Made for the community</span></div>
