@@ -24,7 +24,7 @@ function errorMessage(error: unknown) { return error instanceof Error ? error.me
 export function ToolDialog({ tool, onChange, onConnected, releases, onReleases }: { tool: ToolId | null; onChange: (tool: ToolId | null) => void; onConnected: (connected: boolean) => void; releases: Record<string, ReleaseInfo>; onReleases: (releases: Record<string, ReleaseInfo>) => void }) {
   const detail = tool ? toolDetails[tool] : null;
   return <Dialog open={tool !== null} onOpenChange={(open) => { if (!open) onChange(null); }}>
-    {detail && <DialogContent className="modal-tool"><button type="button" aria-label="Back" className="back-btn" onClick={() => onChange(null)}><span className="b-key">B</span>Back</button><DialogHeader><DialogTitle>{detail.title}</DialogTitle><DialogDescription className="modal-description">{detail.description}</DialogDescription></DialogHeader>
+    {detail && <DialogContent className="modal-tool"><DialogHeader><DialogTitle>{detail.title}</DialogTitle><DialogDescription className="modal-description">{detail.description}</DialogDescription></DialogHeader>
       <div className="tool-explainer"><div><span>WHAT IT DOES</span><p>{detail.purpose}</p></div><div><span>WHAT YOU NEED</span><p>{detail.requirements}</p></div></div>
       {tool === 'connect' && <div className="tool-form"><Button onClick={() => onChange('payload')}><Usb />Connect with USB</Button><Button variant="outline" onClick={() => onChange('files')}><Wifi />Connect over Wi-Fi</Button><p className="tool-note">USB requires an unpatched V1 console in RCM. Wi-Fi requires a modded console running a compatible local file server. No Nintendo account is needed.</p></div>}
       {tool === 'payload' && <PayloadTool />}

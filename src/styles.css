@@ -477,7 +477,7 @@
 .sim-steps li.ok { color: var(--foreground); } .sim-steps li.ok svg { color: var(--neon-blue, #00c3e3); flex-shrink: 0; }
 .sim-score { margin-top: auto; padding-top: .5rem; border-top: 1px solid var(--border); }
 .sim-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
-.brand-symbol { background: #000 !important; color: #fff !important; border: 1px solid oklch(1 0 0 / 10%); border-radius: 50%; width: 36px; height: 36px; overflow: hidden; --logo-cut: #000; }
+.brand-symbol { background: #000 !important; color: #fff !important; border: 1px solid oklch(1 0 0 / 10%); border-radius: 11px; width: 36px; height: 36px; overflow: hidden; --logo-cut: #000; }
 .brand-name { font-family: 'Nunito', var(--font-sans); font-weight: 900; }
 
 /* Revamp: calmer, static surfaces and compact Joy-Cons */
@@ -507,7 +507,7 @@
 }
 body { font-size: 14px; letter-spacing: -0.005em; }
 .sidebar { background: var(--background); box-shadow: none; border-right-color: var(--border); }
-.brand-symbol { border-radius: 50%; }
+.brand-symbol { border-radius: 9px; }
 .brand-name { font-weight: 650; font-size: 20px; letter-spacing: -0.03em; }
 .nav-label { letter-spacing: .12em; opacity: .7; }
 .nav-link { min-height: 38px; border-radius: 8px; font-size: 12.5px; }
@@ -555,7 +555,14 @@ body { font-size: 14px; letter-spacing: -0.005em; }
 .modal-tool { border-radius: 20px; background: var(--background); border: 1px solid var(--border); max-width: 760px; padding: 26px 28px 30px; }
 .modal-tool .lab-card { background: transparent; border: 0; padding: 0; }
 .modal-tool .lab-card > h3 { display: none; }
-.back-btn { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; width: fit-content; padding: 5px 12px 5px 5px; border-radius: 999px; background: var(--secondary); color: var(--foreground); font-size: 12px; font-weight: 700; cursor: pointer; }
-.back-btn:hover { background: color-mix(in oklab, var(--neon-red) 25%, var(--secondary)); }
-.b-key { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--foreground); color: var(--background); font-size: 11px; font-weight: 800; }
 .nav-link.selected { box-shadow: inset 2px 0 0 var(--neon-blue); }
+
+/* Refinement pass: calmer motion, crisper tiles and dialogs */
+.tool-card.tile { transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, background-color .18s ease; }
+.tool-card.tile:hover { transform: translateY(-2px); box-shadow: 0 10px 28px -14px oklch(0 0 0 / 70%); }
+.tool-card.tile:active { transform: translateY(0) scale(.99); }
+.modal-tool { border: 1px solid oklch(1 0 0 / 8%); box-shadow: 0 30px 80px -30px oklch(0 0 0 / 85%); }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: color-mix(in oklab, var(--neon-blue, #00c3e3) 35%, transparent); }
+@media (prefers-reduced-motion: reduce) { .tool-card.tile, .tool-card.tile:hover { transition: none; transform: none; } }

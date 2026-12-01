@@ -34,7 +34,7 @@ export function LabTiles({ onOpen }: { onOpen: (id: string) => void }) {
 export function LabDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
   const t = labTools.find((x) => x.id === id);
   return <Dialog open={!!t} onOpenChange={(o) => { if (!o) onClose(); }}>
-    {t && <DialogContent className="modal-tool"><button type="button" aria-label="Back" className="back-btn" onClick={onClose}><span className="b-key">B</span>Back</button>
+    {t && <DialogContent className="modal-tool">
       <DialogHeader><DialogTitle>{t.title}</DialogTitle><DialogDescription className="modal-description">{t.blurb}</DialogDescription></DialogHeader>
       <t.Body /></DialogContent>}
   </Dialog>;
