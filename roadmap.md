@@ -28,3 +28,4 @@
 - The dark theme, emerald-only Get Started tint, and mobile overflow were checked in Chromium with no runtime errors.
 - Real local HTTP browsing/upload and WebSocket command/telemetry flows passed against temporary local services, not a physical Switch.
 - GitHub release checks succeeded previously; hardware payload delivery still requires a real unpatched V1.
+- [ ] Logo: find what 'NOPE' objects to and fix it
