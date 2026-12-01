@@ -26,8 +26,9 @@ export function JoyconArt() {
         <linearGradient id="jc-coral" x1="1" y1="0" x2="0" y2="0"><stop offset="0" className="stop-coral-light" /><stop offset="0.55" className="stop-coral" /><stop offset="1" className="stop-coral-dark" /></linearGradient>
         <radialGradient id="jc-stick" cx="0.4" cy="0.35" r="0.7"><stop offset="0" className="stop-btn-light" /><stop offset="1" className="stop-btn-dark" /></radialGradient>
         <radialGradient id="jc-button" cx="0.4" cy="0.35" r="0.75"><stop offset="0" className="stop-btn-light" /><stop offset="1" className="stop-btn-dark" /></radialGradient>
+        <filter id="jc-shadow" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="12" dy="20" stdDeviation="7" floodColor="#000" floodOpacity="0.45" /></filter>
       </defs>
-      <g >
+      <g filter="url(#jc-shadow)">
         <g transform="translate(362 52) rotate(90)">
           <path d={shellPathLeft} fill="url(#jc-cyan)" className="jc-shell-cyan" />
           <rect x="96" y="6" width="8" height="288" rx="2" className="jc-rail" />
@@ -44,7 +45,7 @@ export function JoyconArt() {
       </g>
       </svg>
       <svg className="joycon-layer joycon-right" viewBox="0 0 430 340" aria-hidden="true">
-      <g >
+      <g filter="url(#jc-shadow)">
         <g transform="translate(368 188) rotate(90)">
           <path d={shellPathRight} fill="url(#jc-coral)" className="jc-shell-coral" />
           <rect x="-4" y="6" width="8" height="288" rx="2" className="jc-rail" />

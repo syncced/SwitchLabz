@@ -145,7 +145,7 @@
 .hero-link svg { width: 12px; }
 .hero-art { position: absolute; right: 18px; top: 0; width: 44%; height: 315px; z-index: 1; }
 .controller-art { position: relative; width: 100%; height: 100%; }
-.joycon-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(var(--shadow-controller)); will-change: transform; backface-visibility: hidden; animation: 4s cubic-bezier(.37, 0, .63, 1) infinite alternate both; }
+.joycon-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; contain: strict; animation: 4s cubic-bezier(.45, .05, .55, .95) infinite alternate both; }
 .joycon-left { animation-name: jc-slide-left; }
 .joycon-right { animation-name: jc-slide-right; }
 .jc-shell-cyan { stroke: var(--cyan-dark); stroke-width: 1.5; }
@@ -170,8 +170,8 @@
 .hero-caption { position: absolute; bottom: 17px; right: 23px; font-size: 8px; letter-spacing: 1px; font-family: var(--font-mono); color: var(--hero-muted); }
 .animation-button { position: absolute; right: 14px; top: 13px; color: var(--hero-muted); z-index: 3; height: 25px; width: 25px; }
 .animation-paused .joycon-left, .animation-paused .joycon-right { animation-play-state: paused; }
-@keyframes jc-slide-left { from { transform: translate3d(-24px, 0, 0); } to { transform: translate3d(24px, 0, 0); } }
-@keyframes jc-slide-right { from { transform: translate3d(24px, 0, 0); } to { transform: translate3d(-24px, 0, 0); } }
+@keyframes jc-slide-left { from { transform: translate3d(-30px, 0, 0); } to { transform: translate3d(30px, 0, 0); } }
+@keyframes jc-slide-right { from { transform: translate3d(30px, 0, 0); } to { transform: translate3d(-30px, 0, 0); } }
 .trust-strip { padding: 16px 1px 21px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); }
 .trust-strip span { font-size: 9px; color: var(--muted-foreground); display: flex; gap: 6px; align-items: center; }
 .trust-strip svg { width: 12px; height: 12px; color: var(--success); }
