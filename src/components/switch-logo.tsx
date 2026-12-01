@@ -30,8 +30,8 @@ export function SwitchLogo({ size = 30 }: { size?: number }) {
           <ellipse cx="46" cy="32" rx="20" ry="30" fill="#ff4554" />
         </g>
       </g>
-      <g transform="translate(13 13) scale(.59375)">
-        <path d={leftHalf} fill="none" stroke="#fff" strokeWidth="5" strokeLinejoin="round" clipPath={`url(#${clipId})`} />
+      <g transform="translate(9 9) scale(.71875)">
+        <path d={leftHalf} fill="#fff" />
         <circle cx="17" cy="21" r="5.5" fill="#fff" />
         <path d={rightHalf} fill="#fff" />
         <circle cx="47" cy="43" r="5.5" fill="rgba(0,0,0,.45)" />
