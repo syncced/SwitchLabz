@@ -5,6 +5,7 @@
 - [x] Browser tools: RCM payload injector, theme wallpaper cropper, Emuiibo ZIP builder, release checker.
 - [x] Local connection panels: HTTP file browser, relay toggles, stream and telemetry readings.
 - [x] Serial number checker, risks section, prose guides, compatibility table.
+- [x] SD Card Pack Builder (live GitHub assets + hekate_ipl.ini/exosphere/hosts), RCM & Hekate simulator, Pro Modder Power Tools, Diagnostics & Boot Customisation.
 - [ ] Test the USB injector with a real unpatched V1 in RCM; this cannot be verified here.
 - [x] Use SwitchLab as the temporary name while the optional naming question is open.
 - [x] Expand Emuiibo Builder to the full 932-entry official amiibo catalog with search and series filters.

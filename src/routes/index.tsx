@@ -4,6 +4,7 @@ import { ArrowDownToLine, ArrowRight, BookOpen, Box, Cable, ChevronRight, Circle
 import { Button } from '@/components/ui/button';
 import { JoyconArt } from '@/components/joycon-art';
 import { ToolDialog, type ToolId } from '@/components/tool-dialog';
+import { LabSections, labLinks } from '@/components/lab/lab-sections';
 import { releaseProjects, type ReleaseInfo } from '@/lib/console-tools';
 
 export const Route = createFileRoute('/')({
@@ -47,6 +48,8 @@ function Index() {
         <a href="#overview" className={`nav-link ${active === 'overview' ? 'selected' : ''}`} onClick={() => jump('overview')}><House />Overview</a>
         <div className="nav-label">YOUR TOOLKIT</div>
         {tools.map((item) => <a key={item.id} href={`#${item.id}`} onClick={() => jump(item.id)} className={`nav-link ${active === item.id ? 'selected' : ''}`}><item.icon />{item.title}</a>)}
+        <div className="nav-label">WORKBENCH</div>
+        {labLinks.map((l) => <a key={l.id} href={`#${l.id}`} onClick={() => jump(l.id)} className={`nav-link ${active === l.id ? 'selected' : ''}`}><l.icon />{l.title}</a>)}
         <div className="nav-separator" />
         <div className="nav-label">THE KNOW-HOW</div>
         <a href="#modding-guides" className="nav-link" onClick={() => jump('modding-guides')}><BookOpen />Modding guides</a>
@@ -76,6 +79,7 @@ function Index() {
         <section id="toolkit" aria-labelledby="toolkit-heading"><div className="section-heading"><div><h2 id="toolkit-heading">A toolkit for your Switch</h2><p>Less setup. More time doing what you love.</p></div><span className="count">{String(tools.length).padStart(2, '0')} TOOLS</span></div>
           <div className="tools-grid">{tools.map((item) => <article id={item.id} className="tool-card" key={item.id}><div className="tool-card-top"><div className={`tool-icon tone-${item.tone}`}><item.icon strokeWidth={1.7} /></div><span className={`tool-badge ${item.badge === 'BROWSER TOOL' || item.id === 'payload' ? 'ready' : ''}`}>{item.badge}</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="tool-card-footer"><span>{item.meta}</span><Button variant="ghost" className="tool-open" onClick={() => setTool(item.id)}>{item.action}<ArrowRight /></Button></div></article>)}</div>
         </section>
+        <LabSections />
         <div className="bottom-row">
           <section aria-label="Homebrew releases"><div className="mini-heading"><h2><Radio />On the radar</h2><Button variant="ghost" className="text-link h-auto p-0" onClick={() => setTool('updates')}>Official releases<ArrowRight /></Button></div><div className="release-list">{releaseProjects.map((project) => <div className="release-row" key={project.name}><span className={`release-letter tone-${project.tone}`}>{project.letter}</span><strong>{project.name}</strong><span className="release-version">{releases[project.name]?.tag ?? 'Check latest'}</span><a href={releases[project.name]?.url ?? `https://github.com/${project.repo}/releases/latest`} target="_blank" rel="noreferrer" aria-label={`Open ${project.name} releases`}><ExternalLink /></a></div>)}</div></section>
           <section aria-label="Beginner guide"><div className="mini-heading"><h2><BookOpen />A good place to start</h2><span className="text-link">BEGINNER FRIENDLY</span></div><div className="guide-teaser"><div className="eyebrow">KNOW YOUR CONSOLE</div><h3>Not every Switch is the same.</h3><p>Unpatched V1, patched V1, V2, Lite, or OLED? Find your path before taking the first step.</p><button type="button" className="text-link-btn" onClick={() => setTool('serial')}>Check your serial number<ArrowRight /></button></div></section>

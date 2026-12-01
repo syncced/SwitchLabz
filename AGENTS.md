@@ -35,3 +35,6 @@ use the editor.
 - Show unsupported protocols and hardware requirements explicitly; never simulate a successful console connection, payload injection, file transfer, or live reading.
 - Keep the dashboard and its in-page guide sections at `/`, with reusable tools outside the route module; this preserves a single browsable workstation.
 - Serial patch-status ranges live in src/lib/serial-check.ts with tests; why: one source for the checker and its rules.
+- Workbench tools live in src/components/lab/ with logic in src/lib/sd-pack.ts and src/lib/pro-tools.ts (tested in src/test/pro-tools.test.ts); why: keeps the route module small.
+- GitHub release assets for the SD pack go through /api/release-asset, which only serves repos listed in packComponents; why: GitHub downloads lack CORS, and the whitelist stops it becoming an open proxy.
+- The SD pack uses fflate, not JSZip; why: fflate is already bundled for amiibo ZIPs.
