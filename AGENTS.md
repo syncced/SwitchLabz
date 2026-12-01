@@ -39,3 +39,4 @@ use the editor.
 - GitHub release assets for the SD pack go through /api/release-asset, which only serves repos listed in packComponents; why: GitHub downloads lack CORS, and the whitelist stops it becoming an open proxy.
 - The SD pack uses fflate, not JSZip; why: fflate is already bundled for amiibo ZIPs.
 - Hero Joy-Cons are baked from inline SVG into images on mount and animated as HTML layers; why: moving live SVG flickered and stuttered.
+- Every tool opens from a home-menu tile into a Dialog overlay with a "B Back" button; lab tools are registered in labTools in src/components/lab/lab-sections.tsx; why: keeps the page a tile grid instead of stacked forms.

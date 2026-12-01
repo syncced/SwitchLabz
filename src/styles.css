@@ -485,3 +485,36 @@ body { font-size: 14px; letter-spacing: -0.005em; }
 .guide-chapter, .nav-separator, .sidebar-bottom, .tool-card-footer, .trust-strip { border-color: var(--border); }
 .field-input { background: var(--background); border-radius: 10px; }
 .field-input:focus { outline: none; border-color: oklch(1 0 0 / 22%); }
+
+/* ===== Switch Home Menu look: charcoal surfaces, neon blue selection ===== */
+:root {
+  --background: #1c1c1e;
+  --card: #2c2c2e;
+  --secondary: #3a3a3c;
+  --muted: #262628;
+  --muted-foreground: #a1a1a6;
+  --border: rgb(255 255 255 / 8%);
+  --hero: #242426;
+  --neon-blue: #00c3e3;
+  --neon-red: #ff4554;
+  --shadow-tile: 0 6px 18px -8px rgb(0 0 0 / 60%);
+  --font-sans: 'Nunito', 'Geist', ui-rounded, system-ui, sans-serif;
+}
+.sidebar { background: #161618; }
+.hero { background: linear-gradient(110deg, color-mix(in oklab, var(--neon-blue) 14%, var(--hero)) 0%, var(--hero) 45%, var(--hero) 55%, color-mix(in oklab, var(--neon-red) 14%, var(--hero)) 100%); border-radius: 20px; }
+.hero h2 span { color: var(--neon-blue); }
+.tools-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+.tool-card.tile { cursor: pointer; text-align: left; border-radius: 16px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-tile); color: inherit; font: inherit; outline: none; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.tool-card.tile:hover, .tool-card.tile:focus-visible, .tool-card.tile:focus-within { border-color: var(--neon-blue); transform: scale(1.025); animation: switch-select 1.4s ease-in-out infinite; }
+@keyframes switch-select { 0%, 100% { box-shadow: 0 0 0 2px var(--neon-blue), 0 0 14px -2px color-mix(in oklab, var(--neon-blue) 70%, transparent), var(--shadow-tile); } 50% { box-shadow: 0 0 0 3px color-mix(in oklab, var(--neon-blue) 70%, white), 0 0 22px 0 color-mix(in oklab, var(--neon-blue) 80%, transparent), var(--shadow-tile); } }
+@media (prefers-reduced-motion: reduce) { .tool-card.tile:hover, .tool-card.tile:focus-visible { animation: none; transform: none; box-shadow: 0 0 0 2px var(--neon-blue); } }
+.tool-card.tile .tool-card-footer { color: var(--neon-blue); }
+.tool-icon.tone-rose { color: var(--neon-red); }
+.tool-icon.tone-cyan, .tool-icon.tone-blue { color: var(--neon-blue); }
+.modal-tool { border-radius: 20px; background: var(--background); border: 1px solid var(--border); max-width: 760px; padding: 26px 28px 30px; }
+.modal-tool .lab-card { background: transparent; border: 0; padding: 0; }
+.modal-tool .lab-card > h3 { display: none; }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; width: fit-content; padding: 5px 12px 5px 5px; border-radius: 999px; background: var(--secondary); color: var(--foreground); font-size: 12px; font-weight: 700; cursor: pointer; }
+.back-btn:hover { background: color-mix(in oklab, var(--neon-red) 25%, var(--secondary)); }
+.b-key { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--foreground); color: var(--background); font-size: 11px; font-weight: 800; }
+.nav-link.selected { box-shadow: inset 2px 0 0 var(--neon-blue); }

@@ -1,24 +1,41 @@
-import { Cpu, PackageOpen, Stethoscope, TabletSmartphone } from 'lucide-react';
+import type { ComponentType } from 'react';
+import { ArrowRight, Cpu, Gamepad2, Gauge, Image as ImageIcon, PackageOpen, Palette, ShieldCheck, Stethoscope, TabletSmartphone, Archive, Images } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { SdPackBuilder } from './sd-pack-builder';
 import { RcmSimulator } from './rcm-simulator';
 import { BanAuditor, ControllerLab, MediaGallery, ShellCustomiser, SysClkBuilder } from './power-tools';
 import { BootlogoStudio, CrashDoctor, SaveOrganiser, SdBenchmark } from './diagnostics';
 
-export const labLinks = [
-  { id: 'sd-pack-section', title: 'SD Card Pack Builder', icon: PackageOpen },
-  { id: 'simulator', title: 'RCM & Hekate Simulator', icon: TabletSmartphone },
-  { id: 'power-tools', title: 'Pro Modder Power Tools', icon: Cpu },
-  { id: 'diagnostics', title: 'Diagnostics & Boot', icon: Stethoscope },
+export interface LabTool { id: string; title: string; blurb: string; group: string; icon: ComponentType<{ strokeWidth?: number }>; tone: string; Body: ComponentType }
+
+export const labTools: LabTool[] = [
+  { id: 'quickstart-pack', title: 'QuickStart Pack', blurb: 'Tick what you want and get one ready-to-extract SD card zip.', group: 'SET UP', icon: PackageOpen, tone: 'green', Body: SdPackBuilder },
+  { id: 'boot-trainer', title: 'Boot Trainer', blurb: 'Practise RCM and Hekate menus on a virtual V1 first.', group: 'PRACTICE', icon: TabletSmartphone, tone: 'cyan', Body: RcmSimulator },
+  { id: 'controller-lab', title: 'Controller Lab', blurb: 'Live stick circularity and button tests for your controller.', group: 'POWER TOOL', icon: Gamepad2, tone: 'blue', Body: ControllerLab },
+  { id: 'shell-studio', title: 'Shell Studio', blurb: 'Pick Joy-Con colours and copy the exact hex codes.', group: 'POWER TOOL', icon: Palette, tone: 'rose', Body: ShellCustomiser },
+  { id: 'clock-profiles', title: 'Clock Profiles', blurb: 'Build a sys-clk config.ini for your model and preset.', group: 'POWER TOOL', icon: Cpu, tone: 'amber', Body: SysClkBuilder },
+  { id: 'ban-shield', title: 'Ban Shield Check', blurb: 'Audit exosphere.ini and hosts files locally.', group: 'POWER TOOL', icon: ShieldCheck, tone: 'green', Body: BanAuditor },
+  { id: 'album', title: 'Album', blurb: 'Preview and batch-download screenshots over Wi-Fi.', group: 'POWER TOOL', icon: Images, tone: 'violet', Body: MediaGallery },
+  { id: 'splash-studio', title: 'Splash Studio', blurb: 'Turn any image into a Hekate bootlogo.bmp.', group: 'BOOT', icon: ImageIcon, tone: 'rose', Body: BootlogoStudio },
+  { id: 'crash-doctor', title: 'Crash Doctor', blurb: 'Decode Atmosphère error codes and title IDs.', group: 'DIAGNOSTICS', icon: Stethoscope, tone: 'cyan', Body: CrashDoctor },
+  { id: 'save-shelf', title: 'Save Shelf', blurb: 'Inspect, rename and re-export JKSV backups.', group: 'DIAGNOSTICS', icon: Archive, tone: 'blue', Body: SaveOrganiser },
+  { id: 'sd-speed', title: 'SD Speed Test', blurb: 'Measure your microSD read and write speed.', group: 'DIAGNOSTICS', icon: Gauge, tone: 'amber', Body: SdBenchmark },
 ];
 
-export function LabSections() {
-  return <>
-    <section className="guide-section" id="sd-pack-section"><div className="eyebrow">SET UP</div><h2>Custom SD Card Pack Builder</h2><SdPackBuilder /></section>
-    <section className="guide-section" id="simulator"><div className="eyebrow">PRACTICE SAFELY</div><h2>Interactive RCM & Hekate Practice Simulator</h2>
-      <p className="guide-intro">Learn the boot sequence on a virtual V1 before touching real hardware: jig in the right rail, hold Volume +, press Power, push the payload, then work through Hekate’s menus in the safe order.</p><RcmSimulator /></section>
-    <section className="guide-section" id="power-tools"><div className="eyebrow">PRO MODDER POWER TOOLS</div><h2>Pro Modder Power Tools</h2>
-      <div className="lab-grid"><ControllerLab /><ShellCustomiser /><SysClkBuilder /><BanAuditor /><MediaGallery /></div></section>
-    <section className="guide-section" id="diagnostics"><div className="eyebrow">DIAGNOSTICS & BOOT CUSTOMISATION</div><h2>Diagnostics & Boot Customisation</h2>
-      <div className="lab-grid"><BootlogoStudio /><CrashDoctor /><SaveOrganiser /><SdBenchmark /></div></section>
-  </>;
+export function LabTiles({ onOpen }: { onOpen: (id: string) => void }) {
+  return <section id="workbench" aria-labelledby="workbench-heading"><div className="section-heading"><div><h2 id="workbench-heading">Workbench</h2><p>Set up, practise, tune and troubleshoot.</p></div><span className="count">{String(labTools.length).padStart(2, '0')} TOOLS</span></div>
+    <div className="tools-grid">{labTools.map((t) => <button type="button" id={t.id} key={t.id} className="tool-card tile" onClick={() => onOpen(t.id)}>
+      <div className="tool-card-top"><div className={`tool-icon tone-${t.tone}`}><t.icon strokeWidth={1.7} /></div><span className="tool-badge">{t.group}</span></div>
+      <h3>{t.title}</h3><p>{t.blurb}</p><div className="tool-card-footer"><span>OPEN</span><ArrowRight size={15} /></div>
+    </button>)}</div>
+  </section>;
+}
+
+export function LabDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
+  const t = labTools.find((x) => x.id === id);
+  return <Dialog open={!!t} onOpenChange={(o) => { if (!o) onClose(); }}>
+    {t && <DialogContent className="modal-tool"><button type="button" aria-label="Back" className="back-btn" onClick={onClose}><span className="b-key">B</span>Back</button>
+      <DialogHeader><DialogTitle>{t.title}</DialogTitle><DialogDescription className="modal-description">{t.blurb}</DialogDescription></DialogHeader>
+      <t.Body /></DialogContent>}
+  </Dialog>;
 }

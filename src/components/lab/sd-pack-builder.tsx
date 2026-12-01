@@ -29,12 +29,12 @@ export function SdPackBuilder() {
     push('SwitchLab_SD_Pack.zip downloaded. Extract it to the root of a FAT32 microSD card.');
     setBusy(false);
   }
-  return <LabCard id="sd-pack" title="Custom SD Card Pack Builder" what="Fetches the latest official GitHub releases you tick and packs them with a pre-made hekate_ipl.ini, folders and optional ban-protection configs into one zip." need="A FAT32 microSD card and a computer to extract the zip. Signature patches are not included.">
+  return <LabCard id="sd-pack" title="QuickStart Pack" what="Fetches the latest official GitHub releases you tick and packs them with a pre-made hekate_ipl.ini, folders and optional ban-protection configs into one zip." need="A FAT32 microSD card and a computer to extract the zip. Signature patches are not included.">
     <div className="tool-form">
       <div className="seg" role="radiogroup" aria-label="Switch model">{(['v1', 'modchip'] as const).map((m) => <button type="button" role="radio" aria-checked={model === m} key={m} className={model === m ? 'on' : ''} onClick={() => setModel(m)}>{m === 'v1' ? 'Unpatched V1' : 'Modchip'}</button>)}</div>
       <div className="check-grid">
-        {packComponents.map((c) => <label key={c.key} className="amiibo-option"><input type="checkbox" checked={picked.includes(c.key)} onChange={() => toggle(c.key)} /><span><strong>{c.name}</strong><small>{c.description}</small></span></label>)}
-        <label className="amiibo-option"><input type="checkbox" checked={ban} onChange={(e) => setBan(e.target.checked)} /><span><strong>Exosphere + DNS MITM ban protection</strong><small>exosphere.ini and atmosphere/hosts block lists.</small></span></label>
+        {packComponents.map((c) => <label key={c.key} className="amiibo-option"><input type="checkbox" checked={picked.includes(c.key)} onChange={() => toggle(c.key)} /><span><strong>{c.name}</strong>{' '}<small>{c.description}</small></span></label>)}
+        <label className="amiibo-option"><input type="checkbox" checked={ban} onChange={(e) => setBan(e.target.checked)} /><span><strong>Exosphere + DNS MITM ban protection</strong>{' '}<small>exosphere.ini and atmosphere/hosts block lists.</small></span></label>
       </div>
       <Button onClick={() => void build()} disabled={busy}>{busy ? <PackageCheck /> : <Download />}{busy ? 'Building pack…' : 'Build SwitchLab_SD_Pack.zip'}</Button>
       <div className="tool-status" role="status">{log.map((l) => <div key={l}>{l}</div>)}</div>
