@@ -19,14 +19,15 @@ function Button4({ cx, cy, labels }: { cx: number; cy: number; labels: [string, 
 
 export function JoyconArt() {
   return (
-    <svg className="controller-art" viewBox="0 0 430 340" role="img" aria-label="Cyan and coral Nintendo Switch Joy-Con controllers lying sideways and slowly sliding in opposite directions">
+    <div className="controller-art" role="img" aria-label="Cyan and coral Nintendo Switch Joy-Con controllers lying sideways and slowly sliding in opposite directions">
+      <svg className="joycon-layer joycon-left" viewBox="0 0 430 340" aria-hidden="true">
       <defs>
         <linearGradient id="jc-cyan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" className="stop-cyan-light" /><stop offset="0.55" className="stop-cyan" /><stop offset="1" className="stop-cyan-dark" /></linearGradient>
         <linearGradient id="jc-coral" x1="1" y1="0" x2="0" y2="0"><stop offset="0" className="stop-coral-light" /><stop offset="0.55" className="stop-coral" /><stop offset="1" className="stop-coral-dark" /></linearGradient>
         <radialGradient id="jc-stick" cx="0.4" cy="0.35" r="0.7"><stop offset="0" className="stop-btn-light" /><stop offset="1" className="stop-btn-dark" /></radialGradient>
         <radialGradient id="jc-button" cx="0.4" cy="0.35" r="0.75"><stop offset="0" className="stop-btn-light" /><stop offset="1" className="stop-btn-dark" /></radialGradient>
       </defs>
-      <g className="joycon-left">
+      <g >
         <g transform="translate(362 52) rotate(90)">
           <path d={shellPathLeft} fill="url(#jc-cyan)" className="jc-shell-cyan" />
           <rect x="96" y="6" width="8" height="288" rx="2" className="jc-rail" />
@@ -41,7 +42,9 @@ export function JoyconArt() {
           <circle cx="65.5" cy="231.5" r="4.5" className="jc-capture" />
         </g>
       </g>
-      <g className="joycon-right">
+      </svg>
+      <svg className="joycon-layer joycon-right" viewBox="0 0 430 340" aria-hidden="true">
+      <g >
         <g transform="translate(368 188) rotate(90)">
           <path d={shellPathRight} fill="url(#jc-coral)" className="jc-shell-coral" />
           <rect x="-4" y="6" width="8" height="288" rx="2" className="jc-rail" />
@@ -55,6 +58,7 @@ export function JoyconArt() {
           <circle cx="36" cy="228" r="5.5" className="jc-home" />
         </g>
       </g>
-    </svg>
+      </svg>
+    </div>
   );
 }
