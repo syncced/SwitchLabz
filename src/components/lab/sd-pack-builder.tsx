@@ -29,7 +29,7 @@ export function SdPackBuilder() {
     push('SwitchLab_SD_Pack.zip downloaded. Extract it to the root of a FAT32 microSD card.');
     setBusy(false);
   }
-  return <LabCard id="sd-pack" title="QuickStart Pack" what="Fetches the latest official GitHub releases you tick and packs them with a pre-made hekate_ipl.ini, folders and optional ban-protection configs into one zip." need="A FAT32 microSD card and a computer to extract the zip. Signature patches are not included.">
+  return <LabCard id="sd-pack" title="SD Card Pack Builder" what="Fetches the latest official GitHub releases you tick and packs them with a pre-made hekate_ipl.ini, folders and optional ban-protection configs into one zip." need="A FAT32 microSD card and a computer to extract the zip. Signature patches are not included.">
     <div className="tool-form">
       <div className="seg" role="radiogroup" aria-label="Switch model">{(['v1', 'modchip'] as const).map((m) => <button type="button" role="radio" aria-checked={model === m} key={m} className={model === m ? 'on' : ''} onClick={() => setModel(m)}>{m === 'v1' ? 'Unpatched V1' : 'Modchip'}</button>)}</div>
       <div className="check-grid">

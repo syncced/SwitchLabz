@@ -9,17 +9,17 @@ import { BootlogoStudio, CrashDoctor, SaveOrganiser, SdBenchmark } from './diagn
 export interface LabTool { id: string; title: string; blurb: string; group: string; icon: ComponentType<{ strokeWidth?: number }>; tone: string; Body: ComponentType }
 
 export const labTools: LabTool[] = [
-  { id: 'quickstart-pack', title: 'QuickStart Pack', blurb: 'Tick what you want and get one ready-to-extract SD card zip.', group: 'SET UP', icon: PackageOpen, tone: 'green', Body: SdPackBuilder },
-  { id: 'boot-trainer', title: 'Boot Trainer', blurb: 'Practise RCM and Hekate menus on a virtual V1 first.', group: 'PRACTICE', icon: TabletSmartphone, tone: 'cyan', Body: RcmSimulator },
-  { id: 'controller-lab', title: 'Controller Lab', blurb: 'Live stick circularity and button tests for your controller.', group: 'POWER TOOL', icon: Gamepad2, tone: 'blue', Body: ControllerLab },
-  { id: 'shell-studio', title: 'Shell Studio', blurb: 'Pick Joy-Con colours and copy the exact hex codes.', group: 'POWER TOOL', icon: Palette, tone: 'rose', Body: ShellCustomiser },
-  { id: 'clock-profiles', title: 'Clock Profiles', blurb: 'Build a sys-clk config.ini for your model and preset.', group: 'POWER TOOL', icon: Cpu, tone: 'amber', Body: SysClkBuilder },
-  { id: 'ban-shield', title: 'Ban Shield Check', blurb: 'Audit exosphere.ini and hosts files locally.', group: 'POWER TOOL', icon: ShieldCheck, tone: 'green', Body: BanAuditor },
-  { id: 'album', title: 'Album', blurb: 'Preview and batch-download screenshots over Wi-Fi.', group: 'POWER TOOL', icon: Images, tone: 'violet', Body: MediaGallery },
-  { id: 'splash-studio', title: 'Splash Studio', blurb: 'Turn any image into a Hekate bootlogo.bmp.', group: 'BOOT', icon: ImageIcon, tone: 'rose', Body: BootlogoStudio },
-  { id: 'crash-doctor', title: 'Crash Doctor', blurb: 'Decode Atmosphère error codes and title IDs.', group: 'DIAGNOSTICS', icon: Stethoscope, tone: 'cyan', Body: CrashDoctor },
-  { id: 'save-shelf', title: 'Save Shelf', blurb: 'Inspect, rename and re-export JKSV backups.', group: 'DIAGNOSTICS', icon: Archive, tone: 'blue', Body: SaveOrganiser },
-  { id: 'sd-speed', title: 'SD Speed Test', blurb: 'Measure your microSD read and write speed.', group: 'DIAGNOSTICS', icon: Gauge, tone: 'amber', Body: SdBenchmark },
+  { id: 'quickstart-pack', title: 'SD Card Pack Builder', blurb: 'Tick what you want and get one ready-to-extract SD card zip.', group: 'SET UP', icon: PackageOpen, tone: 'green', Body: SdPackBuilder },
+  { id: 'boot-trainer', title: 'RCM & Hekate Simulator', blurb: 'Practise RCM and Hekate menus on a virtual V1 first.', group: 'PRACTICE', icon: TabletSmartphone, tone: 'cyan', Body: RcmSimulator },
+  { id: 'controller-lab', title: 'Joy-Con Diagnostic Lab', blurb: 'Live stick circularity and button tests for your controller.', group: 'POWER TOOL', icon: Gamepad2, tone: 'blue', Body: ControllerLab },
+  { id: 'shell-studio', title: 'Shell Customiser', blurb: 'Pick Joy-Con colours and copy the exact hex codes.', group: 'POWER TOOL', icon: Palette, tone: 'rose', Body: ShellCustomiser },
+  { id: 'clock-profiles', title: 'sys-clk Profile Builder', blurb: 'Build a sys-clk config.ini for your model and preset.', group: 'POWER TOOL', icon: Cpu, tone: 'amber', Body: SysClkBuilder },
+  { id: 'ban-shield', title: 'Ban-Protection Auditor', blurb: 'Audit exosphere.ini and hosts files locally.', group: 'POWER TOOL', icon: ShieldCheck, tone: 'green', Body: BanAuditor },
+  { id: 'album', title: 'Screenshot & Clip Gallery', blurb: 'Preview and batch-download screenshots over Wi-Fi.', group: 'POWER TOOL', icon: Images, tone: 'violet', Body: MediaGallery },
+  { id: 'splash-studio', title: 'Bootlogo Splash Studio', blurb: 'Turn any image into a Hekate bootlogo.bmp.', group: 'BOOT', icon: ImageIcon, tone: 'rose', Body: BootlogoStudio },
+  { id: 'crash-doctor', title: 'Crash & Black-Screen Doctor', blurb: 'Decode Atmosphère error codes and title IDs.', group: 'DIAGNOSTICS', icon: Stethoscope, tone: 'cyan', Body: CrashDoctor },
+  { id: 'save-shelf', title: 'JKSV Save Organiser', blurb: 'Inspect, rename and re-export JKSV backups.', group: 'DIAGNOSTICS', icon: Archive, tone: 'blue', Body: SaveOrganiser },
+  { id: 'sd-speed', title: 'SD Speed Benchmark', blurb: 'Measure your microSD read and write speed.', group: 'DIAGNOSTICS', icon: Gauge, tone: 'amber', Body: SdBenchmark },
 ];
 
 export function LabTiles({ onOpen }: { onOpen: (id: string) => void }) {
