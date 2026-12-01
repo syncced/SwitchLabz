@@ -45,7 +45,10 @@ export function JoyconArt() {
       </g>
       </svg>
       <svg className="joycon-layer joycon-right" viewBox="0 0 430 340" aria-hidden="true">
-      <g filter="url(#jc-shadow)">
+      <defs>
+        <filter id="jc-shadow-r" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="12" dy="20" stdDeviation="7" floodColor="#000" floodOpacity="0.45" /></filter>
+      </defs>
+      <g filter="url(#jc-shadow-r)">
         <g transform="translate(368 188) rotate(90)">
           <path d={shellPathRight} fill="url(#jc-coral)" className="jc-shell-coral" />
           <rect x="-4" y="6" width="8" height="288" rx="2" className="jc-rail" />
