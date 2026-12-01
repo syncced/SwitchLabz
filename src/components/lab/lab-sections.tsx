@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
-import { ArrowRight, Cpu, Gamepad2, Gauge, Image as ImageIcon, PackageOpen, Palette, ShieldCheck, Stethoscope, TabletSmartphone, Archive, Images } from 'lucide-react';
+import { Cpu, Gamepad2, Gauge, Image as ImageIcon, PackageOpen, Palette, ShieldCheck, Stethoscope, TabletSmartphone, Archive, Images } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { TileRow } from '@/components/tile-row';
 import { SdPackBuilder } from './sd-pack-builder';
 import { RcmSimulator } from './rcm-simulator';
 import { BanAuditor, ControllerLab, MediaGallery, ShellCustomiser, SysClkBuilder } from './power-tools';
@@ -22,13 +23,8 @@ export const labTools: LabTool[] = [
   { id: 'sd-speed', title: 'SD Speed Benchmark', blurb: 'Measure your microSD read and write speed.', group: 'DIAGNOSTICS', icon: Gauge, tone: 'amber', Body: SdBenchmark },
 ];
 
-export function LabTiles({ onOpen }: { onOpen: (id: string) => void }) {
-  return <section id="workbench" aria-labelledby="workbench-heading"><div className="section-heading"><div><h2 id="workbench-heading">Workbench</h2><p>Set up, practise, tune and troubleshoot.</p></div><span className="count">{String(labTools.length).padStart(2, '0')} TOOLS</span></div>
-    <div className="tools-grid">{labTools.map((t) => <button type="button" id={t.id} key={t.id} className="tool-card tile" onClick={() => onOpen(t.id)}>
-      <div className="tool-card-top"><div className={`tool-icon tone-${t.tone}`}><t.icon strokeWidth={1.7} /></div><span className="tool-badge">{t.group}</span></div>
-      <h3>{t.title}</h3><p>{t.blurb}</p><div className="tool-card-footer"><span>OPEN</span><ArrowRight size={15} /></div>
-    </button>)}</div>
-  </section>;
+export function LabTiles({ onOpen, filter }: { onOpen: (id: string) => void; filter: string }) {
+  return <TileRow id="workbench" heading="Workbench" sub="Set up, practise, tune and troubleshoot." items={labTools.map((t) => ({ id: t.id, title: t.title, blurb: t.blurb, badge: t.group, icon: t.icon }))} onOpen={onOpen} filter={filter} offset={3} />;
 }
 
 export function LabDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {

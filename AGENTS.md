@@ -40,3 +40,4 @@ use the editor.
 - The SD pack uses fflate, not JSZip; why: fflate is already bundled for amiibo ZIPs.
 - Hero Joy-Cons are baked from inline SVG into images on mount and animated as HTML layers; why: moving live SVG flickered and stuttered.
 - Every tool opens from a home-menu tile into a Dialog overlay with a "B Back" button; lab tools are registered in labTools in src/components/lab/lab-sections.tsx; why: keeps the page a tile grid instead of stacked forms.
+- Tool rows on / render through src/components/tile-row.tsx (TileRow) for both toolkit and workbench; why: one carousel, cover art and filter implementation.

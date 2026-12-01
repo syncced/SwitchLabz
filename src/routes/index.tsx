@@ -1,6 +1,8 @@
 import { SwitchLogo } from '@/components/switch-logo';
 import { createFileRoute } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { TileRow } from '@/components/tile-row';
+import { BatteryFull, Search } from 'lucide-react';
 import { ArrowDownToLine, ArrowRight, BookOpen, Box, Cable, ChevronRight, CircleCheck, CircleHelp, Code2, Download, ExternalLink, FileArchive, FolderOpen, Gamepad2, HardDrive, Heart, House, Image, Info, ScanSearch, TriangleAlert, Menu, MonitorPlay,  Radio, Rocket, ShieldCheck, SlidersHorizontal, Sparkles, Usb, Wifi, X, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { JoyconArt } from '@/components/joycon-art';
@@ -39,6 +41,16 @@ function Index() {
   const [connected, setConnected] = useState(false);
   const [active, setActive] = useState('overview');
   const [releases, setReleases] = useState<Record<string, ReleaseInfo>>({});
+  const [filter, setFilter] = useState('');
+  const [clock, setClock] = useState('');
+  const filterRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { const tick = () => setClock(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })); tick(); const t = setInterval(tick, 15000); return () => clearInterval(t); }, []);
+  function launch() { const el = document.activeElement; if (el instanceof HTMLElement && el.matches('[data-launch]')) el.click(); else document.querySelector<HTMLElement>('[data-launch]')?.focus(); }
+  function back() { if (filter) { setFilter(''); return; } setTool(null); setLab(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (tool || lab || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.metaKey || e.ctrlKey) return; const k = e.key.toLowerCase(); if (k === 'a') launch(); else if (k === 'y') { e.preventDefault(); filterRef.current?.focus(); } else if (k === 'b') back(); };
+    window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
+  });
   function jump(id: string) { setActive(id); setMenuOpen(false); }
   return <div className="app-shell" id="overview">
     {menuOpen && <div className="sidebar-shade" onClick={() => setMenuOpen(false)} />}
@@ -68,22 +80,26 @@ function Index() {
         <div className="topbar-right"><span className="local-label"><span className={`status-dot ${connected ? '' : 'offline'}`} />{connected ? 'HTTP server reached' : 'No console connected'}</span><Button variant="outline" className="connect-button" onClick={() => setTool('connect')}><Cable />Connect Switch</Button><a href="#faq" aria-label="Help and frequently asked questions" className="hidden sm:block text-muted-foreground"><CircleHelp size={17} /></a></div>
       </header>
       <main className="main-content">
-        <section className="hero" aria-label="Welcome to SwitchLab">
-          <div className="hero-copy"><div className="hero-kicker"><span className="status-dot" />WELCOME TO SWITCHLAB</div><h2>Your Switch.<br /><span>New possibilities.</span></h2><p>A home for homebrew. Explore, personalize, and get more from the console you already love.</p><div className="hero-actions"><Button asChild className="hero-cta"><a href="#getting-started" onClick={() => jump('getting-started')}>Let’s get started<ArrowRight /></a></Button><a href="#toolkit" className="hero-link">Explore the toolkit<ChevronRight /></a></div></div>
+        <section className="hero lock-hero" aria-label="Welcome to SwitchLab">
+          <div className="lock-status"><Wifi /><span>{clock}</span><BatteryFull /></div><div className="hero-copy"><div className="lock-clock" aria-hidden="true">{clock || '--:--'}</div><div className="hero-kicker"><span className="status-dot" />WELCOME TO SWITCHLAB</div><h2>Your Switch.<br /><span>New possibilities.</span></h2><p>A home for homebrew. Explore, personalize, and get more from the console you already love.</p><div className="hero-actions"><Button asChild className="hero-cta"><a href="#getting-started" onClick={() => jump('getting-started')}>Let’s get started<ArrowRight /></a></Button><a href="#toolkit" className="hero-link">Explore the toolkit<ChevronRight /></a></div></div>
           <div className="hero-art"><JoyconArt /></div>
           <span className="hero-caption">A LITTLE FREEDOM GOES A LONG WAY.</span>
         </section>
         <div className="trust-strip"><span><ShieldCheck />Your files stay yours</span><span><Usb />Browser-based tools</span><span><Code2 />Powered by homebrew</span><span><Heart />Made for the community</span></div>
-        <section id="toolkit" aria-labelledby="toolkit-heading"><div className="section-heading"><div><h2 id="toolkit-heading">A toolkit for your Switch</h2><p>Less setup. More time doing what you love.</p></div><span className="count">{String(tools.length).padStart(2, '0')} TOOLS</span></div>
-          <div className="tools-grid">{tools.map((item) => <article id={item.id} className="tool-card tile" key={item.id} onClick={() => setTool(item.id)}><div className="tool-card-top"><div className={`tool-icon tone-${item.tone}`}><item.icon strokeWidth={1.7} /></div><span className={`tool-badge ${item.badge === 'BROWSER TOOL' || item.id === 'payload' ? 'ready' : ''}`}>{item.badge}</span></div><h3>{item.title}</h3><p>{item.description}</p><div className="tool-card-footer"><span>{item.meta}</span><Button variant="ghost" className="tool-open" onClick={() => setTool(item.id)}>{item.action}<ArrowRight /></Button></div></article>)}</div>
-        </section>
-        <LabTiles onOpen={setLab} />
+        <TileRow id="toolkit" heading="A toolkit for your Switch" sub="Less setup. More time doing what you love." items={tools.map((t) => ({ id: t.id, title: t.title, blurb: t.description, badge: t.badge, icon: t.icon }))} onOpen={(id) => setTool(id as ToolId)} filter={filter} />
+        <LabTiles onOpen={setLab} filter={filter} />
         <div className="bottom-row">
           <section aria-label="Homebrew releases"><div className="mini-heading"><h2><Radio />On the radar</h2><Button variant="ghost" className="text-link h-auto p-0" onClick={() => setTool('updates')}>Official releases<ArrowRight /></Button></div><div className="release-list">{releaseProjects.map((project) => <div className="release-row" key={project.name}><span className={`release-letter tone-${project.tone}`}>{project.letter}</span><strong>{project.name}</strong>{' '}<span className="release-version">{releases[project.name]?.tag ?? 'Check latest'}</span><a href={releases[project.name]?.url ?? `https://github.com/${project.repo}/releases/latest`} target="_blank" rel="noreferrer" aria-label={`Open ${project.name} releases`}><ExternalLink /></a></div>)}</div></section>
           <section aria-label="Beginner guide"><div className="mini-heading"><h2><BookOpen />A good place to start</h2><span className="text-link">BEGINNER FRIENDLY</span></div><div className="guide-teaser"><div className="eyebrow">KNOW YOUR CONSOLE</div><h3>Not every Switch is the same.</h3><p>Unpatched V1, patched V1, V2, Lite, or OLED? Find your path before taking the first step.</p><button type="button" className="text-link-btn" onClick={() => setTool('serial')}>Check your serial number<ArrowRight /></button></div></section>
         </div>
         <footer className="page-footer"><span><ShieldCheck />Your console. Your responsibility. Always back up first.</span><span>Independent project. Not affiliated with Nintendo.</span></footer>
         <Guides />
+        <div className="console-bar" role="toolbar" aria-label="Console controls">
+          <label className="console-filter"><Search size={16} /><input ref={filterRef} value={filter} onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { setFilter(''); e.currentTarget.blur(); } }} placeholder="Filter tools…" aria-label="Filter tools" /></label>
+          <button type="button" onClick={launch}><span className="pad">A</span><span className="label">Launch</span></button>
+          <button type="button" onClick={() => filterRef.current?.focus()}><span className="pad">Y</span><span className="label">Filter</span></button>
+          <button type="button" onClick={back}><span className="pad">B</span><span className="label">Back</span></button>
+        </div>
       </main>
     </div>
     <LabDrawer id={lab} onClose={() => setLab(null)} />
