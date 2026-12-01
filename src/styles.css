@@ -477,7 +477,7 @@
 .sim-steps li.ok { color: var(--foreground); } .sim-steps li.ok svg { color: var(--neon-blue, #00c3e3); flex-shrink: 0; }
 .sim-score { margin-top: auto; padding-top: .5rem; border-top: 1px solid var(--border); }
 .sim-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
-.brand-symbol { background: #000 !important; color: #fff !important; border: 1px solid oklch(1 0 0 / 10%); border-radius: 11px; width: 36px; height: 36px; overflow: hidden; --logo-cut: #000; }
+.brand-symbol { background: #000 !important; color: #fff !important; border: 1px solid oklch(1 0 0 / 10%); border-radius: 50%; width: 36px; height: 36px; overflow: hidden; --logo-cut: #000; }
 .brand-name { font-family: 'Nunito', var(--font-sans); font-weight: 900; }
 
 /* Revamp: calmer, static surfaces and compact Joy-Cons */
@@ -507,7 +507,7 @@
 }
 body { font-size: 14px; letter-spacing: -0.005em; }
 .sidebar { background: var(--background); box-shadow: none; border-right-color: var(--border); }
-.brand-symbol { border-radius: 9px; }
+.brand-symbol { border-radius: 50%; }
 .brand-name { font-weight: 650; font-size: 20px; letter-spacing: -0.03em; }
 .nav-label { letter-spacing: .12em; opacity: .7; }
 .nav-link { min-height: 38px; border-radius: 8px; font-size: 12.5px; }
