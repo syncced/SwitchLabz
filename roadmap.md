@@ -11,6 +11,7 @@
 - [x] Expand Emuiibo Builder to the full 932-entry official amiibo catalog with search and series filters.
 - [x] Apply a polished dark theme and clearer explanations for every tool.
 - [x] Refine smaller, realistic Joy-Cons with correct controls and smooth opposing motion.
+- [ ] Remove the two colour blurs from the logo tile (blue left / red right); awaiting confirmation which two colours were meant.
 - [ ] Hide the Lovable badge; blocked because the current plan/editor role does not allow it.
 
 ## Explicit limitations
