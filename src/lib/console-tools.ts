@@ -1,4 +1,5 @@
 import { strToU8, zipSync } from 'fflate';
+import { amiiboCatalog, type AmiiboFigure } from '@/lib/amiibo-data';
 
 export const THEME_WIDTH = 1280;
 export const THEME_HEIGHT = 720;
@@ -21,16 +22,9 @@ export function downloadBytes(bytes: Uint8Array, filename: string, type = 'appli
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export const figures = [
-  { name: 'Magnamalo', series: 'Rise', id: '35080000040f1802' },
-  { name: 'Palico', series: 'Rise', id: '3509000004101802' },
-  { name: 'Palamute', series: 'Rise', id: '350a000004111802' },
-  { name: 'Malzeno', series: 'Sunbreak', id: '350b0000042d1802' },
-  { name: 'Palico — Felyne Malzeno', series: 'Sunbreak', id: '35090100042b1802' },
-  { name: 'Palamute — Canyne Malzeno', series: 'Sunbreak', id: '350a0100042c1802' },
-];
+export const figures = amiiboCatalog;
 
-export function amiiboMetadata(figure: (typeof figures)[number], now: Date, uuid: number[]) {
+export function amiiboMetadata(figure: AmiiboFigure, now: Date, uuid: number[]) {
   const date = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
   return {
     first_write_date: date,
@@ -55,7 +49,8 @@ export function amiiboMetadata(figure: (typeof figures)[number], now: Date, uuid
 export function createAmiiboZip(selectedIds: string[]) {
   const files: Record<string, Uint8Array> = {};
   for (const figure of figures.filter((f) => selectedIds.includes(f.id))) {
-    const folder = `emuiibo/amiibo/${figure.series}/${figure.name.replace(/[^a-zA-Z0-9 -]/g, '')}`;
+    const folderName = (figure.folderName ?? figure.name).replace(/[^a-zA-Z0-9 -]/g, '');
+    const folder = `emuiibo/amiibo/${figure.series}/${folderName}`;
     const uuid = Array.from(crypto.getRandomValues(new Uint8Array(10)));
     // NFC UID manufacturer byte; Emuiibo accepts a 10-byte UUID.
     uuid[0] = 4;

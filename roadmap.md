@@ -7,6 +7,10 @@
 - [x] Serial number checker, risks section, prose guides, compatibility table.
 - [ ] Test the USB injector with a real unpatched V1 in RCM; this cannot be verified here.
 - [x] Use SwitchLab as the temporary name while the optional naming question is open.
+- [x] Expand Emuiibo Builder to the full 932-entry official amiibo catalog with search and series filters.
+- [x] Apply a polished dark theme and clearer explanations for every tool.
+- [x] Refine smaller, realistic Joy-Cons with correct controls and smooth opposing motion.
+- [ ] Hide the Lovable badge; blocked because the current plan/editor role does not allow it.
 
 ## Explicit limitations
 
@@ -17,7 +21,8 @@
 
 ## Verification
 
-- Eleven focused tests passed.
-- Desktop and phone navigation, wallpaper export, and Emuiibo ZIP downloads passed browser checks.
+- Twenty focused tests passed, including generation of one distinct folder for each of the 932 catalog entries.
+- Desktop and phone layouts, opposing Joy-Con animation, all nine tool explainers, and Emuiibo ZIP/JSON downloads passed browser checks.
+- The dark theme, emerald-only Get Started tint, and mobile overflow were checked in Chromium with no runtime errors.
 - Real local HTTP browsing/upload and WebSocket command/telemetry flows passed against temporary local services, not a physical Switch.
-- GitHub release checks succeeded, and the browser reported no runtime errors.
+- GitHub release checks succeeded previously; hardware payload delivery still requires a real unpatched V1.

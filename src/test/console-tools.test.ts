@@ -30,9 +30,20 @@ describe('RCM transport', () => {
 });
 
 describe('Emuiibo generation', () => {
+  it('bundles all 932 official catalog entries with unique, valid identifiers', () => {
+    expect(figures).toHaveLength(932);
+    expect(new Set(figures.map((figure) => figure.id)).size).toBe(932);
+    expect(figures.every((figure) => /^[0-9a-f]{16}$/.test(figure.id))).toBe(true);
+    expect(figures.some((figure) => figure.series === 'Legend Of Zelda')).toBe(true);
+    expect(figures.some((figure) => figure.series === 'Super Smash Bros.')).toBe(true);
+  });
+  it('generates one distinct folder for every catalog entry', () => {
+    const files = unzipSync(createAmiiboZip(figures.map((figure) => figure.id)));
+    expect(Object.keys(files).filter((path) => path.endsWith('/amiibo.json'))).toHaveLength(932);
+  });
   it('includes all six Rise and Sunbreak figures requested', () => {
-    expect(figures.filter((f) => f.series === 'Rise').map((f) => f.name)).toEqual(['Magnamalo', 'Palico', 'Palamute']);
-    expect(figures.filter((f) => f.series === 'Sunbreak').map((f) => f.name)).toEqual(['Malzeno', 'Palico — Felyne Malzeno', 'Palamute — Canyne Malzeno']);
+    expect(new Set(figures.filter((f) => f.series === 'Rise').map((f) => f.name))).toEqual(new Set(['Magnamalo', 'Palico', 'Palamute']));
+    expect(new Set(figures.filter((f) => f.series === 'Sunbreak').map((f) => f.name))).toEqual(new Set(['Malzeno', 'Palico — Felyne Malzeno', 'Palamute — Canyne Malzeno']));
   });
   it('matches the official Emuiigen character-ID byte order and model number', () => {
     const figure = figures.find((f) => f.name === 'Magnamalo');
@@ -40,6 +51,13 @@ describe('Emuiibo generation', () => {
     const meta = amiiboMetadata(figure, new Date(2026, 10, 30), Array.from({ length: 10 }, () => 0));
     expect(meta.id).toEqual({ game_character_id: 0x0835, character_variant: 0, figure_type: 0, model_number: 0x040f, series: 0x18 });
     expect(meta.first_write_date).toEqual({ y: 2026, m: 11, d: 30 });
+  });
+  it('keeps same-named releases in separate folders instead of overwriting them', () => {
+    const duplicates = figures.filter((figure) => figure.name === 'Mabel');
+    expect(duplicates).toHaveLength(3);
+    const files = unzipSync(createAmiiboZip(duplicates.map((figure) => figure.id)));
+    expect(Object.keys(files).filter((path) => path.endsWith('/amiibo.json'))).toHaveLength(3);
+    expect(new Set(Object.keys(files)).size).toBe(Object.keys(files).length);
   });
   it('packs real emuiibo folders, flags, and valid metadata instead of retail dumps', () => {
     const files = unzipSync(createAmiiboZip(['35080000040f1802']));

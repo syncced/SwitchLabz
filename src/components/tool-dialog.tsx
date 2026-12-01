@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine, ExternalLink, FileImage, FolderOpen, LoaderCircle, Plug, Radio, RefreshCw, Send, Usb, Wifi } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -7,17 +7,17 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { amiiboMetadata, browserUsb, centerCrop, checkReleases, createAmiiboZip, downloadBytes, figures, injectPayload, parseBridgeToggles, parseTelemetry, releaseProjects, requestRcmDevice, safeLocalUrl, THEME_HEIGHT, THEME_WIDTH, type BridgeToggle, type RcmDevice, type ReleaseInfo, type TelemetryReading } from '@/lib/console-tools';
 
 export type ToolId = 'payload' | 'files' | 'cheats' | 'themes' | 'amiibo' | 'monitor' | 'backups' | 'updates' | 'serial' | 'connect';
-const toolDetails: Record<ToolId, { title: string; description: string }> = {
-  payload: { title: 'RCM Payload Injector', description: 'Send your own trusted payload to an unpatched V1 Switch over USB.' },
-  files: { title: 'Wireless File Hub', description: 'Access an HTTP file server on your own console, on your own network.' },
-  cheats: { title: 'Cheat & Mod Bridge', description: 'Connect to your local WebSocket-to-sys-botbase relay.' },
-  themes: { title: 'NXTheme Studio', description: 'Make your next home screen. Everything stays in your browser.' },
-  amiibo: { title: 'Emuiibo Builder', description: 'Create virtual figure folders without downloading retail tag dumps.' },
-  monitor: { title: 'Live Screen & Telemetry', description: 'View a browser-compatible stream from your local SysDVR relay.' },
-  backups: { title: 'Save Backup Vault', description: 'Browse the JKSV backups on your console’s local HTTP server.' },
-  updates: { title: 'Firmware Update Checker', description: 'Check the latest official homebrew releases directly on GitHub.' },
-  serial: { title: 'Serial Number Checker', description: 'Find out whether your Switch is patched before you buy a jig or a modchip.' },
-  connect: { title: 'Connect your Switch', description: 'Choose a USB tool or open a local wireless connection.' },
+const toolDetails: Record<ToolId, { title: string; description: string; purpose: string; requirements: string }> = {
+  payload: { title: 'RCM Payload Injector', description: 'Send your own trusted payload to an unpatched V1 Switch over USB.', purpose: 'Sends a Hekate or Fusée .bin file directly to a console already in recovery mode, without a separate desktop injector.', requirements: 'An unpatched V1, an RCM jig, a USB data cable, a trusted payload, and a compatible Chromium browser with WebUSB.' },
+  files: { title: 'Wireless File Hub', description: 'Access an HTTP file server on your own console, on your own network.', purpose: 'Browses screenshots, themes, and homebrew files exposed by your console so you can download them without removing the microSD card.', requirements: 'A modded Switch running a CORS-enabled HTTP server on the same trusted Wi-Fi. Uploads additionally require WebDAV PUT support.' },
+  cheats: { title: 'Cheat & Mod Bridge', description: 'Connect to your local WebSocket-to-sys-botbase relay.', purpose: 'Sends your own game-specific commands and toggle definitions through a local relay; requested states remain unconfirmed until the relay replies.', requirements: 'sys-botbase on the console plus a separate authenticated WebSocket-to-TCP relay and commands for your exact game build.' },
+  themes: { title: 'NXTheme Studio', description: 'Make your next home screen. Everything stays in your browser.', purpose: 'Center-crops an uploaded wallpaper to a real 1280 × 720 canvas and exports a PNG for use with Switch Theme Injector.', requirements: 'A JPG, PNG, or WebP image. Creating and installing the final .nxtheme package requires the external Switch theme tools.' },
+  amiibo: { title: 'Emuiibo Builder', description: 'Create virtual figure folders without downloading retail tag dumps.', purpose: 'Generates Emuiibo metadata, flags, and area files for any entry in the bundled 932-item official amiibo catalog.', requirements: 'Emuiibo and its Tesla overlay on your modded Switch. No retail tag dumps, encryption keys, or Nintendo account are needed.' },
+  monitor: { title: 'Live Screen & Telemetry', description: 'View a browser-compatible stream from your local SysDVR relay.', purpose: 'Plays a compatible video relay beside CPU, GPU, and battery readings supplied by a separate telemetry collector.', requirements: 'SysDVR plus a browser-playable video relay; live temperatures and battery require their own WebSocket collector.' },
+  backups: { title: 'Save Backup Vault', description: 'Browse the JKSV backups on your console’s local HTTP server.', purpose: 'Finds and downloads save backups you already exported with JKSV, giving you a second copy on your phone or computer.', requirements: 'Existing JKSV exports and a CORS-enabled HTTP file server on the same trusted network. Restoration still happens in JKSV.' },
+  updates: { title: 'Firmware Update Checker', description: 'Check the latest official homebrew releases directly on GitHub.', purpose: 'Fetches current Atmosphère, Hekate, and NXThemes Installer release tags and links directly to their maintainers’ downloads.', requirements: 'An internet connection for GitHub. Always read the release notes and confirm system-firmware compatibility before updating.' },
+  serial: { title: 'Serial Number Checker', description: 'Find out whether your Switch is patched before you buy a jig or a modchip.', purpose: 'Compares your serial with community-reported ranges to estimate whether an original Switch can use the RCM exploit.', requirements: 'Only the console serial. The check is private and local, but repaired or board-swapped consoles still need physical verification.' },
+  connect: { title: 'Connect your Switch', description: 'Choose a USB tool or open a local wireless connection.', purpose: 'Takes you to the right connection method for either recovery-mode payload delivery or everyday wireless file access.', requirements: 'USB works only with an unpatched V1 in RCM. Wi-Fi tools require a modded console and the matching local server or relay.' },
 };
 function errorMessage(error: unknown) { return error instanceof Error ? error.message : 'The connection could not be completed.'; }
 
@@ -25,6 +25,7 @@ export function ToolDialog({ tool, onChange, onConnected, releases, onReleases }
   const detail = tool ? toolDetails[tool] : null;
   return <Dialog open={tool !== null} onOpenChange={(open) => { if (!open) onChange(null); }}>
     {detail && <DialogContent className="modal-tool"><DialogHeader><DialogTitle>{detail.title}</DialogTitle><DialogDescription className="modal-description">{detail.description}</DialogDescription></DialogHeader>
+      <div className="tool-explainer"><div><span>WHAT IT DOES</span><p>{detail.purpose}</p></div><div><span>WHAT YOU NEED</span><p>{detail.requirements}</p></div></div>
       {tool === 'connect' && <div className="tool-form"><Button onClick={() => onChange('payload')}><Usb />Connect with USB</Button><Button variant="outline" onClick={() => onChange('files')}><Wifi />Connect over Wi-Fi</Button><p className="tool-note">USB requires an unpatched V1 console in RCM. Wi-Fi requires a modded console running a compatible local file server. No Nintendo account is needed.</p></div>}
       {tool === 'payload' && <PayloadTool />}
       {(tool === 'files' || tool === 'backups') && <FileTool key={tool} backup={tool === 'backups'} onConnected={onConnected} />}
@@ -176,11 +177,22 @@ function ThemeTool({ onTransfer }: { onTransfer: () => void }) {
 
 function AmiiboTool() {
   const [query, setQuery] = useState('');
+  const [series, setSeries] = useState('all');
   const [selected, setSelected] = useState<string[]>([]);
-  const [status, setStatus] = useState('6 figures available · Rise & Sunbreak collection');
+  const [status, setStatus] = useState(`${figures.length} official amiibo · all series shown`);
+  const seriesList = useMemo(() => Array.from(new Set(figures.map((figure) => figure.series))).sort((a, b) => a.localeCompare(b)), []);
+  const filtered = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    return figures.filter((figure) => (series === 'all' || figure.series === series) && `${figure.name} ${figure.series} ${figure.type}`.toLowerCase().includes(search));
+  }, [query, series]);
+  const allVisibleSelected = filtered.length > 0 && filtered.every((figure) => selected.includes(figure.id));
+  function toggleVisible() {
+    const visibleIds = new Set(filtered.map((figure) => figure.id));
+    setSelected((current) => allVisibleSelected ? current.filter((id) => !visibleIds.has(id)) : Array.from(new Set([...current, ...visibleIds])));
+  }
   function generate() {
     if (!selected.length) return;
-    try { downloadBytes(createAmiiboZip(selected), 'switchlab-emuiibo.zip'); setStatus(`Created ${selected.length} figure folder${selected.length === 1 ? '' : 's'}. Extract the ZIP to the root of your SD card.`); }
+    try { downloadBytes(createAmiiboZip(selected), 'switchlab-emuiibo.zip'); setStatus(`Created ${selected.length} amiibo folder${selected.length === 1 ? '' : 's'}. Extract the ZIP to the root of your SD card.`); }
     catch (error) { setStatus(errorMessage(error)); }
   }
   function downloadJson() {
@@ -192,11 +204,15 @@ function AmiiboTool() {
     setStatus(`Downloaded amiibo.json for ${figure.name}. Place it in /emuiibo/amiibo/<figure name>/ with an empty amiibo.flag file.`);
   }
   return <div className="tool-form">
-    <label className="field-label">Search figures<input type="search" className="field-input" placeholder="Search name or collection…" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
-    <div className="amiibo-list">{figures.filter((f) => `${f.name} ${f.series}`.toLowerCase().includes(query.toLowerCase())).map((f) => <label className="amiibo-option" key={f.id}><input type="checkbox" checked={selected.includes(f.id)} onChange={(e) => setSelected(e.target.checked ? [...selected, f.id] : selected.filter((id) => id !== f.id))} /><span>{f.name}</span><small>{f.series}</small></label>)}{!figures.some((f) => `${f.name} ${f.series}`.toLowerCase().includes(query.toLowerCase())) && <p className="tool-note">No figures match your search.</p>}</div>
-    <div className="modal-actions"><Button onClick={generate} disabled={!selected.length}><ArrowDownToLine />Generate {selected.length || ''} figure{selected.length === 1 ? '' : 's'} ZIP</Button><Button variant="outline" onClick={downloadJson} disabled={selected.length !== 1}><ArrowDownToLine />Download amiibo.json</Button></div>
+    <div className="amiibo-filters">
+      <label className="field-label">Search the full catalog<input type="search" className="field-input" placeholder="Search Zelda, Mario, Animal Crossing…" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+      <label className="field-label">Series<select className="field-input" value={series} onChange={(event) => setSeries(event.target.value)}><option value="all">All series ({figures.length})</option>{seriesList.map((name) => <option key={name} value={name}>{name} ({figures.filter((figure) => figure.series === name).length})</option>)}</select></label>
+    </div>
+    <div className="amiibo-catalog-meta"><span>{filtered.length} shown · {selected.length} selected</span><div><Button type="button" variant="ghost" onClick={toggleVisible} disabled={!filtered.length}>{allVisibleSelected ? 'Clear visible' : 'Select visible'}</Button><Button type="button" variant="ghost" onClick={() => setSelected([])} disabled={!selected.length}>Clear all</Button></div></div>
+    <div className="amiibo-list">{filtered.map((figure) => <label className="amiibo-option" key={figure.id}><input type="checkbox" checked={selected.includes(figure.id)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, figure.id] : current.filter((id) => id !== figure.id))} /><span className="amiibo-name">{figure.name}<small>{figure.series} · {figure.type}</small></span></label>)}{!filtered.length && <p className="tool-note">No amiibo match those filters.</p>}</div>
+    <div className="modal-actions"><Button onClick={generate} disabled={!selected.length}><ArrowDownToLine />Generate {selected.length || ''} amiibo ZIP</Button><Button variant="outline" onClick={downloadJson} disabled={selected.length !== 1}><ArrowDownToLine />Download amiibo.json</Button></div>
     <div className="tool-status" role="status">{status}</div>
-    <p className="tool-note">Requires <a href="https://github.com/XorTroll/emuiibo" target="_blank" rel="noreferrer">Emuiibo and its Tesla overlay</a>. ZIPs contain amiibo.json, amiibo.flag, and areas.json under /emuiibo/amiibo/. Emuiibo generates owner Mii data on first load. No retail .bin dumps, keys, or game save data are included. Follow local laws and use only with software you own.</p>
+    <p className="tool-note">Includes all {figures.length} figures, cards, bands, yarn amiibo, and blocks from the bundled <a href="https://github.com/N3evin/AmiiboAPI" target="_blank" rel="noreferrer">AmiiboAPI catalog</a>. Requires <a href="https://github.com/XorTroll/emuiibo" target="_blank" rel="noreferrer">Emuiibo and its Tesla overlay</a>. ZIPs contain amiibo.json, amiibo.flag, and areas.json under /emuiibo/amiibo/. Duplicate releases get unique folder names. No retail .bin dumps, keys, or save data are included.</p>
   </div>;
 }
 

@@ -27,14 +27,16 @@ export function JoyconArt() {
         <radialGradient id="jc-button" cx="0.4" cy="0.35" r="0.75"><stop offset="0" className="stop-btn-light" /><stop offset="1" className="stop-btn-dark" /></radialGradient>
       </defs>
       <g className="joycon-left">
-        <g transform="translate(62 152) rotate(-90)">
+        <g transform="translate(362 52) rotate(90)">
           <path d={shellPathLeft} fill="url(#jc-cyan)" className="jc-shell-cyan" />
           <rect x="96" y="6" width="8" height="288" rx="2" className="jc-rail" />
+          <rect x="95" y="82" width="10" height="42" rx="2" className="jc-shoulder" />
+          <rect x="95" y="196" width="10" height="42" rx="2" className="jc-shoulder" />
           <path d="M8 60C8 30 24 10 52 8" className="jc-rim" />
           <rect x="70" y="22" width="16" height="5" rx="2" className="jc-small" />
           <Stick cx={50} cy={78} />
           <Button4 cx={50} cy={160} labels={['', '', '', '']} />
-          {[[50, 139, 0], [71, 160, 90], [50, 181, 180], [29, 160, 270]].map(([x, y, r]) => <path key={r} d={`M${x! - 3.5} ${y! + 2}l3.5-5 3.5 5z`} className="jc-arrow" transform={`rotate(${r! + 90} ${x} ${y})`} />)}
+          {[[50, 139, 0], [71, 160, 90], [50, 181, 180], [29, 160, 270]].map(([x, y, r]) => <path key={r} d={`M${x! - 3.5} ${y! + 2}l3.5-5 3.5 5z`} className="jc-arrow" transform={`rotate(${r} ${x} ${y})`} />)}
           <rect x="58" y="224" width="15" height="15" rx="3" className="jc-small" />
           <circle cx="65.5" cy="231.5" r="4.5" className="jc-capture" />
         </g>
@@ -43,6 +45,8 @@ export function JoyconArt() {
         <g transform="translate(368 188) rotate(90)">
           <path d={shellPathRight} fill="url(#jc-coral)" className="jc-shell-coral" />
           <rect x="-4" y="6" width="8" height="288" rx="2" className="jc-rail" />
+          <rect x="-5" y="82" width="10" height="42" rx="2" className="jc-shoulder" />
+          <rect x="-5" y="196" width="10" height="42" rx="2" className="jc-shoulder" />
           <path d="M92 60C92 30 76 10 48 8" className="jc-rim" />
           <path d="M16 24h14m-7-7v14" className="jc-plus" />
           <Button4 cx={50} cy={80} labels={['X', 'A', 'B', 'Y']} />
