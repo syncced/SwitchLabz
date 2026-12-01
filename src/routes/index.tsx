@@ -43,7 +43,7 @@ function Index() {
   return <div className="app-shell" id="overview">
     {menuOpen && <div className="sidebar-shade" onClick={() => setMenuOpen(false)} />}
     <aside className={`sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
-      <a href="#overview" className="brand" onClick={() => jump('overview')} aria-label="SwitchLab home"><div className="brand-symbol"><SwitchLogo size={24} /></div><div><div className="brand-name">Switch<span>Lab</span></div><div className="brand-sub">YOUR SWITCH. YOUR WAY.</div></div></a>
+      <a href="#overview" className="brand" onClick={() => jump('overview')} aria-label="SwitchLab home"><div className="brand-symbol"><SwitchLogo size={25} /></div><div><div className="brand-name">Switch<span>Lab</span></div><div className="brand-sub">YOUR SWITCH. YOUR WAY.</div></div></a>
       <div className="sidebar-content">
         <a href="#getting-started" className="nav-link get-started" onClick={() => jump('getting-started')}><Rocket />How to Get Started<ArrowRight className="nav-arrow" /></a>
         <a href="#overview" className={`nav-link ${active === 'overview' ? 'selected' : ''}`} onClick={() => jump('overview')}><House />Overview</a>
