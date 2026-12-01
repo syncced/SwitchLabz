@@ -477,7 +477,7 @@
 .sim-steps li.ok { color: var(--foreground); } .sim-steps li.ok svg { color: var(--neon-blue, #00c3e3); flex-shrink: 0; }
 .sim-score { margin-top: auto; padding-top: .5rem; border-top: 1px solid var(--border); }
 .sim-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
-.brand-symbol { background: radial-gradient(closest-side at 34% 50%, oklch(0.72 0.15 225 / 80%), transparent), radial-gradient(closest-side at 66% 50%, oklch(0.63 0.21 15 / 80%), transparent), #101013 !important; color: #fff !important; border: 1px solid oklch(1 0 0 / 10%); border-radius: 11px; --logo-cut: #101013; }
+.brand-symbol { background: radial-gradient(closest-side at 34% 50%, oklch(0.7 0.15 225 / 70%), transparent), radial-gradient(closest-side at 66% 50%, oklch(0.7 0.22 18 / 100%), transparent), #101013 !important; color: #fff !important; border: 1px solid oklch(1 0 0 / 10%); border-radius: 11px; --logo-cut: #101013; }
 .brand-name { font-family: 'Nunito', var(--font-sans); font-weight: 900; }
 
 /* Revamp: calmer, static surfaces and compact Joy-Cons */
