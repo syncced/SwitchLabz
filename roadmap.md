@@ -1,5 +1,10 @@
 # SwitchLab
 
+## Current improvements
+- [x] Restore Joy-Con motion for publication without changing its background; named animation shorthands retain timing after production CSS optimization.
+- [x] Refine the practice console and Hekate menus; fit the complete tablet and rail without sideways scrolling.
+- [x] Verify the simulator workflow and animation across desktop and phone sizes (921×587, 1440×1000, 390×844); all 35 tests passed.
+
 - [x] Animated Switch-themed dashboard with slow opposing Joy-Con motion and sidebar navigation.
 - [x] Organized guides: getting started, softmod vs hardware mod, compatibility, wireless setup, safety, FAQ.
 - [x] Browser tools: RCM payload injector, theme wallpaper cropper, Emuiibo ZIP builder, release checker.

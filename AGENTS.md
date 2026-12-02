@@ -39,6 +39,9 @@ use the editor.
 - GitHub release assets for the SD pack go through /api/release-asset, which only serves repos listed in packComponents; why: GitHub downloads lack CORS, and the whitelist stops it becoming an open proxy.
 - The SD pack uses fflate, not JSZip; why: fflate is already bundled for amiibo ZIPs.
 - Hero Joy-Cons are baked from inline SVG into images on mount and animated as HTML layers; why: moving live SVG flickered and stuttered.
+- Give each Joy-Con its complete named animation shorthand; why: production CSS optimization collapses the nameless shorthand to `none`, losing its timing.
+- The practice simulator renders its native-coordinate display inside a measured, proportionally scaled tablet; why: Nyx menus retain their proportions and the right rail fits narrow viewports without sideways scrolling.
+- Keep the simulator's boot and payload prerequisites in browser-safe, tested helpers in `src/lib/rcm-simulator.ts`; why: practice behavior remains independent of real console transports.
 - Every tool opens from a home-menu tile into a Dialog overlay with its standard close icon; lab tools are registered in labTools in src/components/lab/lab-sections.tsx; why: keeps the page a tile grid instead of stacked forms.
 - Tool rows on / render through src/components/tile-row.tsx (TileRow) for both toolkit and workbench; why: one carousel, cover art and filter implementation.
 - GitHub repo URL for the Overview icon lives in src/lib/site.ts (REPO_URL); why: one place to set it once the repo exists.

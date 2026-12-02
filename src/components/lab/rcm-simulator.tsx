@@ -1,15 +1,20 @@
-import { useEffect, useState } from 'react';
-import { Battery, Cable, Check, Cpu, HardDrive, Home, Info, Power, RotateCcw, Wrench, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Battery, Cable, Check, ChevronRight, Cpu, Download, FolderOpen, Gamepad2, HardDrive, Home, Images, Info, LoaderCircle, Power, RotateCcw, Settings, Shield, ShoppingBag, Usb, Wifi, Wrench, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { simulatedBootMode, simulatedPayloadError } from '@/lib/rcm-simulator';
 
 type Screen = 'off' | 'nintendo' | 'home-stock' | 'rcm' | 'splash' | 'nyx' | 'task' | 'ams' | 'home-cfw' | 'error';
-type Tab = 'home' | 'launch' | 'payloads' | 'tools' | 'emummc' | 'info';
-type Job = 'backup' | 'partition' | 'emummc' | 'archive';
-const jobs: Record<Job, string> = { backup: 'Backup eMMC  BOOT0/1 + rawnand.bin', partition: 'Partition SD card (FAT32 + emuMMC)', emummc: 'Create emuMMC (SD partition)', archive: 'Fix archive bit (SD)' };
-const steps = [
-  ['sd', 'Insert the microSD with the hekate pack'], ['jig', 'Slide the jig into the right rail'], ['rcm', 'Hold Volume + and press Power (RCM)'], ['usb', 'Connect the USB-C cable'],
-  ['payload', 'Push hekate.bin'], ['backup', 'Back up your eMMC'], ['emummc', 'Create emuMMC'], ['cfw', 'Launch Atmosphère on emuMMC'],
-] as const;
+type Tab = 'home' | 'launch' | 'payloads' | 'tools' | 'emummc' | 'info' | 'options' | 'usb';
+type Job = 'backup' | 'partition' | 'emummc' | 'archive' | 'verify';
+const jobs: Record<Job, { name: string; size: string }> = {
+  backup: { name: 'Backup eMMC BOOT0 & BOOT1 + RAW GPP', size: '29.1 GiB' },
+  partition: { name: 'Partition Manager · SD card', size: '128 GiB' },
+  emummc: { name: 'Create emuMMC · SD Partition', size: '29.1 GiB' },
+  archive: { name: 'Archive Bit · Fix SD filesystem', size: '1,204 files' },
+  verify: { name: 'Verify backup · eMMC RAW GPP', size: '29.1 GiB' },
+};
+const steps = [['sd', 'microSD inserted'], ['jig', 'RCM jig inserted'], ['rcm', 'Entered RCM'], ['usb', 'USB-C connected'], ['payload', 'Hekate loaded'], ['backup', 'eMMC backed up'], ['emummc', 'emuMMC created'], ['cfw', 'CFW launched']] as const;
+const homeTiles = [{ label: 'Launch', icon: Power, tab: 'launch' }, { label: 'More Configs', icon: FolderOpen, tab: 'options' }, { label: 'Payloads', icon: Download, tab: 'payloads' }, { label: 'emuMMC', icon: HardDrive, tab: 'emummc' }] as const;
 
 export function RcmSimulator() {
   const [sd, setSd] = useState(false);
@@ -22,106 +27,148 @@ export function RcmSimulator() {
   const [job, setJob] = useState<Job | null>(null);
   const [progress, setProgress] = useState(0);
   const [done, setDone] = useState<string[]>([]);
-  const [mistakes, setMistakes] = useState(0);
   const [error, setError] = useState('');
-  const [hint, setHint] = useState('Start by inserting the microSD card, then drag the RCM jig into the right rail.');
-  const [battery, setBattery] = useState(78);
-  const mark = (k: string) => setDone((d) => (d.includes(k) ? d : [...d, k]));
-  const fail = (msg: string, hintMsg: string) => { setMistakes((m) => m + 1); setError(msg); setScreen('error'); setHint(hintMsg); };
+  const [hint, setHint] = useState('Insert the virtual microSD, then the jig. Hold Volume + and press Power.');
+  const [confirm, setConfirm] = useState<'partition' | 'autorcm' | null>(null);
+  const [cfwTarget, setCfwTarget] = useState<'emu' | 'sys'>('emu');
+  const [clock, setClock] = useState('');
+  const [scale, setScale] = useState(0);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const mark = (k: string) => setDone((d) => d.includes(k) ? d : [...d, k]);
 
-  useEffect(() => { if (screen === 'off') return; const t = setInterval(() => setBattery((b) => Math.max(5, b - 1)), 20000); return () => clearInterval(t); }, [screen]);
   useEffect(() => {
-    if (screen === 'splash') { const t = setTimeout(() => { setScreen('nyx'); setTab('home'); }, 1400); return () => clearTimeout(t); }
-    if (screen === 'nintendo') { const t = setTimeout(() => setScreen(done.includes('cfw') ? 'home-cfw' : 'home-stock'), 1600); return () => clearTimeout(t); }
-    if (screen === 'ams') { const t = setTimeout(() => { setScreen('home-cfw'); mark('cfw'); setHint('Atmosphère is running on emuMMC. You finished the full practice run!'); }, 1800); return () => clearTimeout(t); }
-    if (screen !== 'task' || !job) return;
-    if (progress >= 100) { mark(job); setScreen('nyx'); setHint(`${jobs[job]} finished (practice). Real hardware takes 10–60 minutes.`); return; }
-    const t = setTimeout(() => setProgress((p) => Math.min(100, p + 4)), 80);
-    return () => clearTimeout(t);
-  }, [screen, job, progress]); // eslint-disable-line react-hooks/exhaustive-deps
+    const node = screenRef.current;
+    if (!node) return;
+    const resize = () => setScale(node.clientWidth / 800);
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(node);
+    const tick = () => setClock(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }));
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => { observer.disconnect(); clearInterval(timer); };
+  }, []);
 
-  function toggleSd() { if (screen !== 'off') { fail('SD card removed while powered on!', 'Never pull the SD card while the console is on — power off first.'); return; } setSd(!sd); if (!sd) { mark('sd'); setHint('SD in. Now insert the jig into the right rail.'); } }
-  function insertJig() { if (jig) { setJig(false); return; } setJig(true); mark('jig'); setHint('Jig in. Hold Volume + (keep it held), then press Power.'); }
+  useEffect(() => {
+    if (screen === 'splash') { const t = setTimeout(() => { setScreen('nyx'); setTab('home'); }, 1000); return () => clearTimeout(t); }
+    if (screen === 'nintendo') { const t = setTimeout(() => setScreen('home-stock'), 1300); return () => clearTimeout(t); }
+    if (screen === 'ams') { const t = setTimeout(() => { setScreen('home-cfw'); mark('cfw'); setHint(`Practice complete: Atmosphère on ${cfwTarget === 'emu' ? 'emuMMC' : 'sysMMC'}. No real console was modified.`); }, 1500); return () => clearTimeout(t); }
+    if (screen !== 'task' || !job) return;
+    if (progress >= 100) {
+      mark(job); setScreen('nyx');
+      setHint(`${jobs[job].name} complete in practice. Real backups take much longer; keep a verified copy off the SD card.`);
+      return;
+    }
+    const t = setTimeout(() => setProgress((p) => Math.min(100, p + 5)), 100);
+    return () => clearTimeout(t);
+  }, [screen, job, progress, cfwTarget]);
+
+  function toggleSd() {
+    if (screen !== 'off') { setHint('Power off before changing the virtual SD card.'); return; }
+    setSd(!sd);
+    if (!sd) { mark('sd'); setHint('FAT32 microSD inserted. Insert the jig into the right rail.'); }
+  }
+  function insertJig() {
+    setJig(!jig);
+    if (!jig) { mark('jig'); setHint('Right-rail jig inserted. Hold Volume +, then press Power.'); }
+  }
   function power() {
-    if (screen !== 'off') { setScreen('off'); setVol(false); setHint('Powered off. Try another run, or use Reset to start fresh.'); return; }
-    if ((jig && vol) || autoRcm) { setScreen('rcm'); mark('rcm'); setHint(autoRcm && !jig ? 'AutoRCM sent you straight into RCM — no jig needed. Connect USB and push the payload.' : 'Black screen = RCM mode. Connect the USB-C cable and push the payload.'); return; }
-    setScreen('nintendo'); setMistakes((m) => m + 1);
-    setHint(!jig ? 'No jig in the rail, so it booted the stock firmware. Power off and retry.' : 'Volume + was not held, so it booted normally. Power off, hold Volume +, then Power.');
+    if (screen !== 'off') { setScreen('off'); setVol(false); setConfirm(null); setHint('Powered off.'); return; }
+    if (simulatedBootMode(jig, vol, autoRcm) === 'rcm') {
+      setScreen('rcm'); mark('rcm');
+      setHint('RCM has a completely black screen, not a logo. Connect virtual USB-C and send hekate.bin.');
+    } else { setScreen('nintendo'); setHint('Normal stock boot. For manual RCM, power off and use both the jig and Volume +.'); }
   }
   function push() {
-    if (screen !== 'rcm') { setHint('The console must be in RCM (black screen) before pushing a payload.'); return; }
-    if (!usb) { setHint('No USB cable — connect it first.'); return; }
-    mark('payload');
-    if (!sd) { fail('[hekate] Failed to init SD card. Make sure it is inserted and formatted FAT32.', 'Hekate needs the SD card. Power off, insert it, and repeat.'); return; }
-    setScreen('splash'); setHint('Hekate is loading. Remove the jig now if you like — it is only needed to enter RCM.');
+    const problem = simulatedPayloadError(screen === 'rcm', usb, sd);
+    if (problem) {
+      setHint(problem);
+      if (screen === 'rcm' && usb && !sd) { setError(problem); setScreen('error'); }
+      return;
+    }
+    mark('payload'); setScreen('splash'); setVol(false);
+    setHint('Practice payload sent. Loading Nyx from the virtual SD pack. The jig can now be removed.');
   }
   function run(k: Job) {
-    if (k === 'emummc' && !done.includes('backup')) { setMistakes((m) => m + 1); setHint('Stop — always back up your eMMC before creating emuMMC.'); return; }
-    if (battery < 15) { setHint('Battery too low for a long job. Charge first.'); return; }
-    setJob(k); setProgress(0); setScreen('task');
+    if (k === 'emummc' && !done.includes('partition')) { setHint('For this SD-partition path, first use Tools → Partition SD Card.'); return; }
+    setJob(k); setProgress(0); setScreen('task'); setConfirm(null);
   }
   function launch(target: 'emu' | 'sys') {
-    if (target === 'sys') { setMistakes((m) => m + 1); setHint('Running CFW on sysMMC while online is the fastest way to a ban. Use emuMMC.'); return; }
-    if (!done.includes('emummc')) { fail('[emuMMC] No emuMMC found. Create one in emuMMC → Create emuMMC.', 'Create emuMMC first, then launch.'); return; }
-    setScreen('ams');
+    if (target === 'emu' && !done.includes('emummc')) { setHint('No emuMMC found. Create an SD-partition emuMMC first.'); return; }
+    setCfwTarget(target); setScreen('ams');
+    if (target === 'sys') setHint('Practice sysMMC boot. On real hardware, CFW does not guarantee online safety; keep clean stock and modified environments separate.');
   }
-  function reset() { setSd(false); setJig(false); setUsb(false); setVol(false); setAutoRcm(false); setScreen('off'); setTab('home'); setJob(null); setDone([]); setMistakes(0); setBattery(78); setHint('Start by inserting the microSD card, then drag the RCM jig into the right rail.'); }
-  const nyxTabs: [Tab, string, typeof Home][] = [['home', 'Home', Home], ['tools', 'Tools', Wrench], ['emummc', 'emuMMC', HardDrive], ['info', 'Console Info', Info]];
-  const now = new Date();
-  const clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  function reset() {
+    setSd(false); setJig(false); setUsb(false); setVol(false); setAutoRcm(false); setScreen('off'); setTab('home'); setJob(null); setDone([]); setProgress(0); setConfirm(null); setError('');
+    setHint('Insert the virtual microSD, then the jig. Hold Volume + and press Power.');
+  }
+  const tabs: [Tab, string][] = [['home', 'Home'], ['tools', 'Tools'], ['info', 'Console Info'], ['options', 'Options']];
+  const menuButton = (label: string, action: () => void, Icon = Wrench, disabled = false) => <Button variant="ghost" className="nyx-action" disabled={disabled} onClick={action}><Icon /><span>{label}</span><ChevronRight /></Button>;
 
   return <div className="sim">
+    <div className="sim-session"><span><span className="sim-led" />V1 · Erista / T210</span><span className="sim-session-state">{screen === 'rcm' ? 'RCM · black screen' : screen === 'off' ? 'Powered off' : 'Practice session'}</span><Button variant="ghost" size="icon" onClick={reset} aria-label="Reset practice" title="Reset practice"><RotateCcw /></Button></div>
     <div className="sim-layout">
       <div className="sim-stage">
-        <div className="sim-jig-tray">{!jig && <div className="sim-jig" draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', 'jig')} onClick={insertJig} role="button" aria-label="RCM jig">RCM</div>}</div>
         <div className="sim-console">
-          <div className="sim-top-buttons"><span className="sim-btn-power" /><span className={`sim-btn-vol ${vol ? 'held' : ''}`} /><span className="sim-btn-vol" /></div>
-          <div className="sim-tablet">
-            <div className={`sim-screen s-${screen}`} aria-live="polite">
-              {screen === 'off' && null}
-              {screen === 'rcm' && null}
-              {screen === 'nintendo' && <div className="boot-nintendo"><span className="boot-badge">Nintendo</span></div>}
-              {(screen === 'home-stock' || screen === 'home-cfw') && <div className="hos">
-                <div className="hos-top"><span className="hos-avatar" /><span>{clock}</span><span className="hos-bat"><Battery size={12} /> {battery}%</span></div>
-                <div className="hos-tiles">{['Settings', 'eShop', 'Album', screen === 'home-cfw' ? 'Homebrew' : 'Game'].map((n, i) => <div key={n} className={`hos-tile ${i === 0 ? 'sel' : ''}`}>{n}</div>)}</div>
-                <div className="hos-dock">{['News', 'eShop', 'Album', 'Controllers', 'Settings', 'Power'].map((n) => <span key={n} title={n} />)}</div>
-                <small>{screen === 'home-cfw' ? 'Firmware 19.0.1 | AMS 1.8.0|E' : 'Firmware 19.0.1 (stock)'}</small>
-              </div>}
-              {screen === 'splash' && <div className="hk-splash"><div className="hk-logo">hekate</div><small>Loading Nyx…</small></div>}
-              {screen === 'ams' && <div className="ams-splash"><div className="ams-logo">atmosphère</div><div className="sim-bar"><i className="ams-fill" /></div></div>}
-              {screen === 'error' && <div className="hk-error"><X size={20} /><p>{error}</p><small>Press Power to turn off.</small></div>}
-              {screen === 'task' && job && <div className="hk-task"><strong>{jobs[job]}</strong><div className="sim-bar"><i style={{ width: `${progress}%` }} /></div><span>{progress}% · {Math.round(progress * 0.29)} / 29.1 GiB</span></div>}
-              {screen === 'nyx' && <div className="nyx">
-                <div className="nyx-bar"><span>hekate v6.2.2 · Nyx v1.6.4</span><span>{clock} · <Battery size={11} /> {battery}%</span></div>
-                <div className="nyx-tabs">{nyxTabs.map(([k, l, I]) => <button type="button" key={k} className={tab === k || (k === 'home' && (tab === 'launch' || tab === 'payloads')) ? 'on' : ''} onClick={() => setTab(k)}><I size={12} />{l}</button>)}</div>
-                <div className="nyx-body">
-                  {tab === 'home' && <div className="nyx-grid"><button type="button" onClick={() => setTab('launch')}>Launch</button><button type="button" onClick={() => setTab('payloads')}>Payloads</button><button type="button" onClick={() => setHint('More Configs lists extra boot entries from bootloader/ini/. None in this practice pack.')}>More Configs</button><button type="button" onClick={() => { setScreen('off'); setHint('Powered off from Nyx.'); }}><Power size={12} />Power Off</button></div>}
-                  {tab === 'launch' && <div className="nyx-list"><button type="button" onClick={() => launch('emu')}>Atmosphère CFW (emuMMC)</button><button type="button" onClick={() => launch('sys')}>Atmosphère CFW (sysMMC)</button><button type="button" onClick={() => { setScreen('nintendo'); setHint('Booted stock firmware from hekate — handy for playing online safely.'); }}>Stock (sysMMC)</button><button type="button" className="nyx-back" onClick={() => setTab('home')}>Close</button></div>}
-                  {tab === 'payloads' && <div className="nyx-list"><button type="button" onClick={() => setHint('Lockpick_RCM dumps your keys. Keep prod.keys private.')}>Lockpick_RCM.bin</button><button type="button" onClick={() => setHint('TegraExplorer is a file browser and script runner.')}>TegraExplorer.bin</button><button type="button" className="nyx-back" onClick={() => setTab('home')}>Close</button></div>}
-                  {tab === 'tools' && <div className="nyx-grid"><button type="button" onClick={() => run('backup')}>Backup eMMC{done.includes('backup') && <Check size={12} />}</button><button type="button" onClick={() => run('partition')}>Partition SD{done.includes('partition') && <Check size={12} />}</button><button type="button" onClick={() => run('archive')}>Fix Archive Bit{done.includes('archive') && <Check size={12} />}</button><button type="button" onClick={() => { setAutoRcm(!autoRcm); setHint(!autoRcm ? 'AutoRCM ON: the console always boots to RCM. Without a payload sender it looks dead — keep a charger/dongle handy.' : 'AutoRCM OFF: normal boot restored.'); }}>AutoRCM: {autoRcm ? 'ON' : 'OFF'}</button></div>}
-                  {tab === 'emummc' && <div className="nyx-grid"><button type="button" onClick={() => run('emummc')}>Create emuMMC{done.includes('emummc') && <Check size={12} />}</button><button type="button" disabled={!done.includes('emummc')} onClick={() => setHint('emuMMC is enabled: SD partition, sector 0x22000.')}>Change emuMMC</button><div className="nyx-status">{done.includes('emummc') ? 'Enabled · SD Partition' : 'Disabled'}</div></div>}
-                  {tab === 'info' && <dl className="nyx-info"><dt>SoC</dt><dd>Tegra X1 (T210, Erista)</dd><dt>Burnt fuses</dt><dd>14 (HOS 19.0.0+)</dd><dt>SD</dt><dd>{sd ? '128 GB · FAT32' : 'Not detected'}</dd><dt>Battery</dt><dd>{battery}% · 4024 mV</dd><dt>AutoRCM</dt><dd>{autoRcm ? 'Enabled' : 'Disabled'}</dd></dl>}
-                </div>
-              </div>}
-            </div>
-            <div className={`sim-rail ${jig ? 'has-jig' : ''}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (!jig) insertJig(); }} aria-label="Right Joy-Con rail">{jig ? 'JIG' : ''}</div>
+          <div className="sim-top-buttons">
+            <Button variant="ghost" className="sim-hardware-power" aria-label="Console Power button" title="Power" onClick={power}><Power /></Button>
+            <Button variant="ghost" className={`sim-hardware-volume ${vol ? 'held' : ''}`} aria-label="Console Volume + button" aria-pressed={vol} title="Hold Volume +" onClick={() => setVol(!vol)}>+</Button>
+            <span className="sim-hardware-minus">−</span><span className="sim-vent" /><span className="sim-headphone" />
           </div>
-          <div className="sim-bottom"><span className={`sim-sd ${sd ? 'in' : ''}`}>microSD</span><span className={`sim-usb ${usb ? 'in' : ''}`}>USB-C</span></div>
+          <div className="sim-tablet">
+            <div className="sim-left-rail" />
+            <div className="sim-bezel">
+              <div className={`sim-screen s-${screen}`} ref={screenRef} aria-label="Virtual Switch display">
+                <div className="sim-display" style={{ transform: `scale(${scale})` }}>
+                  {screen === 'nintendo' && <div className="boot-nintendo"><span className="boot-badge">Nintendo</span></div>}
+                  {(screen === 'home-stock' || screen === 'home-cfw') && <div className="hos">
+                    <div className="hos-top"><span className="hos-avatar"><Gamepad2 /></span><span>{clock}</span><Wifi /><span className="hos-bat">78% <Battery /></span></div>
+                    <div className="hos-game-name">{screen === 'home-cfw' ? 'Homebrew Menu' : 'Nintendo Switch'}</div>
+                    <div className="hos-tiles">{[{ name: 'Homebrew', icon: Cpu }, { name: 'Album', icon: Images }, { name: 'Nintendo eShop', icon: ShoppingBag }, { name: 'Controllers', icon: Gamepad2 }].map(({ name, icon: Icon }, i) => <div key={name} className={`hos-tile hos-art-${i} ${i === 0 ? 'sel' : ''}`}><Icon /><span>{name}</span></div>)}</div>
+                    <div className="hos-dock">{[Info, ShoppingBag, Images, Gamepad2, Settings, Power].map((Icon, i) => <span key={i}><Icon /></span>)}</div>
+                    <div className="hos-footer"><span>{screen === 'home-cfw' ? `AMS · ${cfwTarget === 'emu' ? 'E / emuMMC' : 'S / sysMMC'}` : 'Stock · sysMMC'}</span><span>ⓐ Start</span></div>
+                  </div>}
+                  {screen === 'splash' && <div className="hk-splash"><div className="hk-logo">hekate<span>IPL</span></div><small>Custom bootloader</small><LoaderCircle className="sim-loading" /></div>}
+                  {screen === 'ams' && <div className="ams-splash"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 6 84h23l21-37 21 37h23L50 8Zm0 53L36 85h28L50 61Z" fill="currentColor" /></svg><div className="ams-logo">atmosphère</div></div>}
+                  {screen === 'error' && <div className="hk-error"><X /><p>{error}</p><small>Press Power to turn off.</small></div>}
+                  {screen === 'task' && job && <div className="hk-task"><div className="nyx-page-heading">{jobs[job].name}</div><div className="hk-terminal">{job === 'backup' || job === 'verify' ? 'eMMC initialized.\nChecking BOOT0 / BOOT1…\nRAW GPP: 29.1 GiB\n' : job === 'emummc' ? 'SD partition found.\nCopying eMMC to emuMMC…\n' : 'SD initialized.\nProcessing virtual filesystem…\n'}{progress < 100 ? 'Operation in progress…' : 'Finished.'}</div><div className="sim-bar"><i style={{ width: `${progress}%` }} /></div><div className="hk-task-footer"><span>{progress}% · {jobs[job].size}</span><span>SIMULATED</span></div><Button variant="ghost" onClick={() => { setScreen('nyx'); setHint('Practice operation cancelled. No files were written.'); }}>Cancel</Button></div>}
+                  {screen === 'nyx' && <div className="nyx">
+                    <div className="nyx-bar"><span>hekate · Nyx</span><span>{clock} &nbsp; 78% <Battery /></span></div>
+                    <div className="nyx-tabs">{tabs.map(([k, label]) => <Button variant="ghost" key={k} className={tab === k || (k === 'home' && ['launch', 'payloads', 'emummc'].includes(tab)) ? 'on' : ''} onClick={() => { setTab(k); setConfirm(null); }}>{label}</Button>)}</div>
+                    <div className="nyx-body">
+                      {tab === 'home' && <><div className="nyx-home-grid">{homeTiles.map(({ label, icon: Icon, tab: target }) => <Button variant="ghost" key={label} className="nyx-home-tile" onClick={() => setTab(target)}><span className="nyx-icon-frame"><Icon /></span><span>{label}</span></Button>)}</div><div className="nyx-home-caption">Custom bootloader &amp; configuration manager</div></>}
+                      {tab === 'launch' && <><div className="nyx-page-heading">Launch</div><div className="nyx-launch-grid">{[{ name: 'CFW (emuMMC)', action: () => launch('emu'), icon: Shield }, { name: 'CFW (sysMMC)', action: () => launch('sys'), icon: Cpu }, { name: 'Stock (sysMMC)', action: () => { setScreen('nintendo'); setHint('Practice stock boot. A stock entry alone does not make a previously modified sysMMC safe online.'); }, icon: Home }].map(({ name, action, icon: Icon }) => <Button variant="ghost" className="nyx-launch-tile" key={name} onClick={action}><Icon /><span>{name}</span></Button>)}</div></>}
+                      {tab === 'payloads' && <><div className="nyx-page-heading">Payloads · bootloader/payloads/</div><div className="nyx-list">{menuButton('hekate.bin', () => { setScreen('splash'); setHint('Restarting the practice bootloader.'); }, Download)}{menuButton('TegraExplorer.bin', () => setHint('TegraExplorer is a separate payload. Its file-browser interface is not implemented in this simulator.'), FolderOpen)}</div></>}
+                      {tab === 'tools' && <><div className="nyx-page-heading">Tools</div><div className="nyx-grid">{menuButton('Backup eMMC', () => run('backup'), Download)}{menuButton('Verify backup', () => run('verify'), Shield, !done.includes('backup'))}{menuButton('Partition SD Card', () => setConfirm('partition'), HardDrive)}{menuButton('USB Tools', () => setTab('usb'), Usb)}{menuButton('Archive Bit • AutoRCM', () => setConfirm('autorcm'), Wrench)}{menuButton('Fix Archive Bit', () => run('archive'), FolderOpen)}</div></>}
+                      {tab === 'emummc' && <><div className="nyx-page-heading">emuMMC</div><div className="nyx-emummc-status"><HardDrive /><div><strong>{done.includes('emummc') ? 'Enabled!' : 'Disabled'}</strong><span>{done.includes('emummc') ? 'SD Raw Partition · RAW1' : 'No active emuMMC configuration'}</span></div></div><div className="nyx-grid">{menuButton('Create emuMMC', () => run('emummc'), HardDrive)}{menuButton('Change emuMMC', () => setHint('Practice emuMMC: RAW1, SD partition. Enabled in emummc/emummc.ini.'), Settings, !done.includes('emummc'))}</div></>}
+                      {tab === 'info' && <><div className="nyx-page-heading">Console Info · sample hardware</div><dl className="nyx-info"><dt>SoC</dt><dd>Tegra X1 · T210 / Erista</dd><dt>eMMC</dt><dd>32 GB · RAW GPP 29.1 GiB</dd><dt>microSD</dt><dd>{sd ? '128 GB · FAT32' : 'Not inserted'}</dd><dt>Battery</dt><dd>78% · illustrative reading</dd><dt>AutoRCM</dt><dd>{autoRcm ? 'Enabled' : 'Disabled'}</dd><dt>emuMMC</dt><dd>{done.includes('emummc') ? 'SD Raw Partition' : 'Not created'}</dd></dl></>}
+                      {tab === 'options' && <><div className="nyx-page-heading">Boot configuration</div><dl className="nyx-info"><dt>Auto boot</dt><dd>Disabled</dd><dt>Boot delay</dt><dd>3 seconds</dd><dt>Verification</dt><dd>Sparse</dd><dt>Extra configs</dt><dd>No extra bootloader/ini/ entries in this practice pack</dd></dl></>}
+                      {tab === 'usb' && <><div className="nyx-page-heading">USB Tools · USB Mass Storage</div><div className="nyx-list">{menuButton('SD Card', () => setHint('Practice UMS selected. No disk is exposed to your computer; real Hekate requires a USB cable and explicit disk access.'), Usb)}{menuButton('eMMC RAW GPP', () => setHint('Practice eMMC UMS selected. Real raw eMMC access can damage your console; this simulator exposes no disk.'), HardDrive)}</div></>}
+                    </div>
+                    <div className="nyx-footer"><span>CTCaer · hekate / Nyx</span>{tab !== 'home' && <Button variant="ghost" onClick={() => { setTab('home'); setConfirm(null); }}>Close</Button>}<Button variant="ghost" onClick={() => { setScreen('splash'); setTab('home'); }}>Reload</Button><Button variant="ghost" onClick={() => { setScreen('off'); setHint('Powered off from Nyx.'); }}><Power />Power Off</Button></div>
+                    {confirm && <div className="nyx-confirm"><div><strong>{confirm === 'partition' ? 'Partition SD Card' : 'AutoRCM'}</strong><p>{confirm === 'partition' ? 'Real partitioning erases the SD card. Back up its files first. This practice operation creates a 29 GiB emuMMC partition without touching any real files.' : `Turn AutoRCM ${autoRcm ? 'off' : 'on'}? On real hardware, AutoRCM changes BOOT0 and requires a payload at startup. This setting is only virtual.`}</p><div><Button variant="ghost" onClick={() => setConfirm(null)}>Cancel</Button><Button onClick={() => { if (confirm === 'partition') { setDone((d) => d.filter((k) => k !== 'emummc')); run('partition'); } else { setAutoRcm(!autoRcm); setConfirm(null); setHint(`Virtual AutoRCM ${autoRcm ? 'disabled' : 'enabled'}.`); } }}>Continue</Button></div></div></div>}
+                  </div>}
+                </div>
+              </div>
+              <div className="sim-speakers"><span /><span /></div>
+            </div>
+            <Button variant="ghost" className={`sim-rail ${jig ? 'has-jig' : ''}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.getData('text/plain') === 'jig' && !jig) insertJig(); }} onClick={insertJig} aria-label={jig ? 'Remove jig from right rail' : 'Insert jig into right rail'} title="Right Joy-Con rail"><span className="sim-rail-pins" />{jig && <span className="sim-rail-jig">RCM</span>}</Button>
+          </div>
+          <div className="sim-bottom"><span className={`sim-sd ${sd ? 'in' : ''}`}>microSD · rear kickstand</span><span className={`sim-usb-port ${usb ? 'connected' : ''}`} /><span>USB-C</span></div>
         </div>
+        {!jig && <Button variant="ghost" className="sim-jig" draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', 'jig')} onClick={insertJig} aria-label="RCM jig" title="Insert virtual RCM jig">RCM<span /></Button>}
       </div>
-      <ol className="sim-steps" aria-label="Practice checklist">{steps.map(([k, l]) => <li key={k} className={done.includes(k) ? 'ok' : ''}>{done.includes(k) ? <Check size={13} /> : <span />}{l}</li>)}
-        <li className="sim-score"><Cpu size={13} />Mistakes: {mistakes}</li></ol>
+      <details className="sim-checklist"><summary><Check />Practice progress <span>{steps.filter(([k]) => done.includes(k)).length}/{steps.length}</span></summary><ol className="sim-steps" aria-label="Practice checklist">{steps.map(([k, label]) => <li key={k} className={done.includes(k) ? 'ok' : ''}>{done.includes(k) ? <Check /> : <span />}{label}</li>)}</ol></details>
     </div>
     <div className="sim-controls">
-      <Button variant="outline" onClick={toggleSd}><HardDrive />{sd ? 'Remove SD' : 'Insert SD'}</Button>
-      <Button variant="outline" onClick={insertJig}>{jig ? 'Remove jig' : 'Insert jig'}</Button>
-      <Button variant={vol ? 'default' : 'outline'} aria-pressed={vol} onClick={() => setVol(!vol)}>{vol ? 'Holding Volume +' : 'Hold Volume +'}</Button>
+      <Button variant={sd ? 'default' : 'outline'} onClick={toggleSd}><HardDrive />{sd ? 'SD inserted' : 'Insert SD'}</Button>
+      <Button variant={jig ? 'default' : 'outline'} onClick={insertJig}>{jig ? 'Jig inserted' : 'Insert jig'}</Button>
+      <Button variant={vol ? 'default' : 'outline'} aria-pressed={vol} onClick={() => setVol(!vol)}>Vol +{vol ? ' held' : ''}</Button>
       <Button variant="outline" onClick={power}><Power />Power</Button>
       <Button variant={usb ? 'default' : 'outline'} aria-pressed={usb} onClick={() => { setUsb(!usb); if (!usb) mark('usb'); }}><Cable />{usb ? 'USB connected' : 'Connect USB'}</Button>
-      <Button onClick={push} disabled={screen !== 'rcm'}>Push payload</Button>
-      <Button variant="ghost" onClick={reset}><RotateCcw />Reset</Button>
+      <Button onClick={push} disabled={screen !== 'rcm'}><Download />Send hekate.bin</Button>
     </div>
-    <p className="tool-status" role="status">{hint}</p>
-    <p className="tool-note">Practice simulator only. It never talks to a real console; version numbers and menus mirror hekate/Nyx and Atmosphère for familiarity.</p>
+    <p className="sim-hint" role="status"><Info /><span>{hint}</span></p>
+    <p className="sim-disclaimer">Practice only · No USB access, real writes, or live readings. Representative menus, not Nintendo or Hekate firmware.</p>
   </div>;
 }
