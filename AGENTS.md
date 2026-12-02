@@ -39,6 +39,9 @@ use the editor.
 - GitHub release assets for the SD pack go through /api/release-asset, which only serves repos listed in packComponents; why: GitHub downloads lack CORS, and the whitelist stops it becoming an open proxy.
 - The SD pack uses fflate, not JSZip; why: fflate is already bundled for amiibo ZIPs.
 - Hero Joy-Cons are baked from inline SVG into images on mount and animated as HTML layers; why: moving live SVG flickered and stuttered.
-- Every tool opens from a home-menu tile into a Dialog overlay with a "B Back" button; lab tools are registered in labTools in src/components/lab/lab-sections.tsx; why: keeps the page a tile grid instead of stacked forms.
+- Every tool opens from a home-menu tile into a Dialog overlay with its standard close icon; lab tools are registered in labTools in src/components/lab/lab-sections.tsx; why: keeps the page a tile grid instead of stacked forms.
 - Tool rows on / render through src/components/tile-row.tsx (TileRow) for both toolkit and workbench; why: one carousel, cover art and filter implementation.
 - GitHub repo URL for the Overview icon lives in src/lib/site.ts (REPO_URL); why: one place to set it once the repo exists.
+
+- Switch OS controls live in src/components/switch-os.tsx with browser-only audio and tested unlock/input logic in src/lib/switch-os.ts; why: keeps console interactions reusable and SSR-safe.
+- Theme switches use root semantic token overrides for both page and portal dialogs; why: Basic White and Basic Black must stay consistent across tools.

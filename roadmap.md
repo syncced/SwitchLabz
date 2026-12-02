@@ -30,3 +30,11 @@
 - GitHub release checks succeeded previously; hardware payload delivery still requires a real unpatched V1.
 - [ ] Logo: find what 'NOPE' objects to and fix it
 - [ ] Connect GitHub (Project settings → Git), make the repo public, then set REPO_URL so the Overview icon links to it.
+
+## Switch OS interactions
+- [x] Add live status clock, Basic White/Black themes and sound controls.
+- [x] Add synthesized tile, launch and close sounds plus circular system shortcuts.
+- [x] Add three-press lock screen with keyboard, pointer and controller input; verify desktop/mobile.
+- [x] Keep the existing blue/red background behind the Joy-Cons unchanged in both themes.
+
+Switch OS verification: keyboard/click unlocking, simulated standard-controller A edges, actual Web Audio oscillator creation/muting, all five shortcuts and both themes passed in Chromium; a physical controller was not available. No mobile overflow or browser errors.
