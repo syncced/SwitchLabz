@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { JoyconArt } from '@/components/joycon-art';
 import { ToolDialog, type ToolId } from '@/components/tool-dialog';
 import { LabDrawer, LabTiles, labTools } from '@/components/lab/lab-sections';
+import { Switch2Guide } from '@/components/lab/switch2-guide';
 import { releaseProjects, type ReleaseInfo } from '@/lib/console-tools';
 
 export const Route = createFileRoute('/')({
@@ -74,14 +75,7 @@ function Index() {
     document.addEventListener('pointerover', hover); document.addEventListener('focusin', focus);
     return () => { document.removeEventListener('pointerover', hover); document.removeEventListener('focusin', focus); };
   }, [muted]);
-  const filterRef = useRef<HTMLInputElement>(null);
   useEffect(() => { const tick = () => setClock(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })); tick(); const t = setInterval(tick, 1000); return () => clearInterval(t); }, []);
-  function launch() { const el = document.activeElement; if (el instanceof HTMLElement && el.matches('[data-launch]')) el.click(); else document.querySelector<HTMLElement>('[data-launch]')?.focus(); }
-  function back() { if (filter) { setFilter(''); return; } if (tool) changeTool(null); if (lab) changeLab(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (locked || e.repeat || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); if (tool || lab) { if (k === 'b') { e.preventDefault(); if (tool) changeTool(null); if (lab) changeLab(null); } return; } if (k === 'a') launch(); else if (k === 'y') { e.preventDefault(); filterRef.current?.focus(); } else if (k === 'b') back(); };
-    window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
-  });
   function jump(id: string) { setActive(id); setMenuOpen(false); }
   return <div className="app-shell" id="overview">
     {menuOpen && <div className="sidebar-shade" onClick={() => setMenuOpen(false)} />}
@@ -98,6 +92,7 @@ function Index() {
         <div className="nav-label">THE KNOW-HOW</div>
         <a href="#modding-guides" className="nav-link" onClick={() => jump('modding-guides')}><BookOpen />Modding guides</a>
         <a href="#compatibility" className="nav-link" onClick={() => jump('compatibility')}><Gamepad2 />Console compatibility</a>
+        <a href="#switch2-guide" className="nav-link" onClick={() => jump('switch2-guide')}><CpuGuideIcon />Switch 2 / ns2jb</a>
         <a href="#risks" className="nav-link" onClick={() => jump('risks')}><TriangleAlert />Risks explained</a>
         <a href="#safety" className="nav-link" onClick={() => jump('safety')}><ShieldCheck />Safety & best practices</a>
         <a href="#faq" className="nav-link" onClick={() => jump('faq')}><CircleHelp />FAQs</a>
@@ -117,6 +112,7 @@ function Index() {
           <span className="hero-caption">A LITTLE FREEDOM GOES A LONG WAY.</span>
         </section>
         <div className="trust-strip"><span><ShieldCheck />Your files stay yours</span><span><Usb />Browser-based tools</span><span><Code2 />Powered by homebrew</span><span><Heart />Made for the community</span></div>
+        <div className="tool-filter-row"><label className="tool-filter"><Search size={16} /><input value={filter} onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setFilter(''); }} placeholder="Filter tools…" aria-label="Filter tools" /></label>{filter && <Button variant="ghost" size="icon" onClick={() => setFilter('')} aria-label="Clear tool filter"><X /></Button>}</div>
         <TileRow id="toolkit" heading="A toolkit for your Switch" sub="Less setup. More time doing what you love." items={tools.map((t) => ({ id: t.id, title: t.title, blurb: t.description, badge: t.badge, icon: t.icon }))} onOpen={(id) => changeTool(id as ToolId)} filter={filter} />
         <SwitchSystemRow onOpen={(id) => { if (id === 'lock') { play('close'); setLocked(true); } else if (id === 'updates' || id === 'serial') changeTool(id); else changeLab(id); }} />
         <LabTiles onOpen={changeLab} filter={filter} />
@@ -126,12 +122,6 @@ function Index() {
         </div>
         <footer className="page-footer"><span><ShieldCheck />Your console. Your responsibility. Always back up first.</span><span>Independent project. Not affiliated with Nintendo.</span></footer>
         <Guides />
-        <div className="console-bar" role="toolbar" aria-label="Console controls">
-          <label className="console-filter"><Search size={16} /><input ref={filterRef} value={filter} onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') { setFilter(''); e.currentTarget.blur(); } }} placeholder="Filter tools…" aria-label="Filter tools" /></label>
-          <button type="button" onClick={launch}><span className="pad">A</span><span className="label">Launch</span></button>
-          <button type="button" onClick={() => filterRef.current?.focus()}><span className="pad">Y</span><span className="label">Filter</span></button>
-          <button type="button" onClick={back}><span className="pad">B</span><span className="label">Back</span></button>
-        </div>
       </main>
     </div>
     <LabDrawer id={lab} onClose={() => changeLab(null)} />
@@ -158,7 +148,7 @@ function Guides() {
     </section>
     <section className="guide-section" id="modding-guides"><div className="eyebrow">02 / CHOOSE YOUR PATH</div><h2>Soft-Modding and Hard-Modding</h2>
       <div className="guide-prose">
-        <p>The deciding question is whether your console can accept the original recovery-mode exploit. Firmware version does not change that answer, and updating a patched console will never make it unpatched. If Serial Number Checker says your Switch is unpatched, you can soft-mod it; every other model needs a hardware modchip.</p>
+        <p>For original-generation Switch consoles, the deciding question is whether the unit can accept the original recovery-mode exploit. Firmware version does not change that answer, and updating a patched console will never make it unpatched. An unpatched V1 has the soft-mod path; patched original-generation units generally use a hardware modchip. Switch 2 has a separate, limited research path covered below.</p>
         <h3><Usb size={18} />Soft-Modding an unpatched V1</h3>
         <p>Early V1 consoles carry a flaw in their boot ROM, known as Fusée Gelée, that Nintendo cannot fix with an update. A jig puts the console into recovery mode, and a phone or computer sends a small program over USB that starts the Hekate bootloader, which in turn launches Atmosphère from the SD card. Nothing is opened and nothing is soldered, so the console looks and works exactly as before when you boot it normally.</p>
         <p>The trade-off is that a full shutdown returns the console to stock, so you repeat the jig-and-payload step each time you power on from cold. Sleep mode keeps custom firmware running. AutoRCM can skip the jig, but it changes how the console boots and makes a flat battery confusing to recover from, so learn the recovery steps first.</p>
@@ -184,13 +174,15 @@ function Guides() {
         <tr><td>Switch V2 (better battery)</td><td>HAC-001(-01)</td><td>XKW, XKJ, XKK</td><td>Modchip</td></tr>
         <tr><td>Switch Lite</td><td>HDH-001</td><td>XJW, XJJ, XWW</td><td>Modchip</td></tr>
         <tr><td>Switch OLED</td><td>HEG-001</td><td>XTW, XTJ, XTK</td><td>Modchip</td></tr>
-        <tr><td>Switch 2</td><td>BEE-001</td><td>—</td><td>Not supported</td></tr>
+        <tr><td>Switch 2</td><td>BEE-001</td><td>—</td><td>ns2jb research: documented 23.0.1 + SmileBASIC 4.4.9; OS escape reportedly patched in 23.5.0. No full kernel CFW.</td></tr>
       </tbody></table>
-      <div className="guide-prose"><p>Every modded console, whichever route got it there, can use the SwitchLab wireless tools, themes and amiibo builder once the matching homebrew is installed. Only RCM Payload Injector (USB) is limited to unpatched V1 units. Serial ranges are community-reported; repaired or board-swapped consoles may not match. Never post your full serial number publicly.</p></div>
+      <div className="guide-prose"><p>Original-generation modded consoles can use the wireless tools, themes and amiibo builder when their matching homebrew is installed. These tools are not a promise of Switch 2 compatibility. RCM Payload Injector is limited to unpatched V1 units. Serial ranges are community-reported; repaired or board-swapped consoles may not match. Never post your full serial number publicly.</p></div>
     </section>
     <section className="guide-section" id="wireless-setup"><div className="eyebrow">05 / GO WIRELESS</div><h2>Connect your homebrew, not your accounts</h2><div className="guide-chapters"><article className="guide-chapter"><h3>Files, themes & save backups</h3><p>Run a trusted local file server on your modded Switch and keep both devices on the same private network. FTPD uses FTP, which modern browsers cannot speak directly. An HTTP server can expose downloads, but integrated browsing needs CORS support and permission from the browser to reach a local device. Uploads require an upload-capable server or relay. A hosted HTTPS page may block insecure HTTP, so the server’s own local page is often the simplest fallback.</p><p>Export saves using JKSV before copying them, and install .nxtheme packages with NXThemes Installer after transferring them to the themes folder. Merely copying a theme does not install it. Do not replace homebrew files while an app is using them, and do not interrupt a file write or system update.</p></article><article className="guide-chapter"><h3>Commands, gameplay & telemetry</h3><p>sys-botbase uses a TCP socket, so a web dashboard needs a local WebSocket-to-TCP relay, with authentication and an allowed-origin check. Game commands and memory addresses depend on the exact game build; a universal “infinite everything” switch would be misleading and unsafe. Use offline and back up your saves.</p><p>SysDVR streams supported games over USB or TCP, not a native browser video format. A separate local client must relay or transcode it to a browser-playable stream. CPU/GPU temperatures and battery data need a separate telemetry collector; SysDVR alone does not supply those readings. This site does not bundle these companion services or claim a connection when none exists.</p></article></div></section>
     <section className="guide-section" id="safety"><div className="eyebrow">06 / KEEP YOUR CONSOLE HEALTHY</div><h2>Safety & best practices</h2><div className="guide-chapters"><article className="guide-chapter"><h3><ShieldCheck size={18} />Backups are not optional</h3><p>Keep eMMC and BOOT backups in at least two private places off the console, and maintain separate JKSV exports for saves you care about. Test your SD card before trusting it. Never restore another console’s eMMC backup. Never share keys, device certificates, or personal console dumps. A microSD copy is useful, but it is not the same as a recovery backup.</p></article><article className="guide-chapter"><h3><RefreshIcon />Update intentionally</h3><p>Check Atmosphère and Hekate release notes for your exact firmware before updating the Switch system software. Keep matching payloads and supporting tools together. Disable incompatible custom themes or modules before a major system update. Avoid mystery all-in-one packs and unverified signature patches. Homebrew is not a guarantee of online safety, and pirated content is not required for any tool here.</p></article></div></section>
     <section className="guide-section" id="faq"><div className="eyebrow">07 / A FEW THINGS WORTH KNOWING</div><h2>Frequently asked questions</h2><div className="guide-chapters"><article className="guide-chapter"><h3>Does this website mod my Switch by itself?</h3><p>No. The USB tool sends a user-selected payload to a compatible console already in RCM. The console still needs the correct SD card setup, and patched consoles still need their own supported hardware route. This site never downloads a payload or changes your console without your action.</p></article><article className="guide-chapter"><h3>Can I do this from my phone?</h3><p>WebUSB payload injection can work in a compatible Android Chromium browser with a USB data cable and host support. Safari on iPhone and iPad does not provide WebUSB. File downloads and local tools can work on more devices, but wireless features still depend on the console server, browser permissions, and your network.</p></article><article className="guide-chapter"><h3>Where are my files uploaded?</h3><p>Wallpaper processing and amiibo ZIP creation happen locally in your browser. USB data goes to the console you select. File-server and relay connections go to the address you enter. Update checks contact GitHub. SwitchLab does not provide cloud storage or require your Nintendo login.</p></article><article className="guide-chapter"><h3>Why do some tools need a relay?</h3><p>Websites cannot directly speak FTP, arbitrary TCP, or native SysDVR video. A local relay translates those protocols into ones the browser understands. The dashboard labels these requirements instead of showing invented files, temperatures, or successful commands.</p></article></div><div className="notice">Keep learning from the maintainers: <a className="underline" href="https://switch.hacks.guide/" target="_blank" rel="noreferrer">Switch homebrew guide</a> · <a className="underline" href="https://github.com/Atmosphere-NX/Atmosphere" target="_blank" rel="noreferrer">Atmosphère</a> · <a className="underline" href="https://github.com/CTCaer/hekate" target="_blank" rel="noreferrer">Hekate</a>. Nintendo Switch, Joy-Con, and amiibo are trademarks of Nintendo. SwitchLab is an independent community project.</div></section>
+    <Switch2Guide />
   </>;
 }
 function RefreshIcon() { return <Download size={18} />; }
+function CpuGuideIcon() { return <Code2 size={18} />; }

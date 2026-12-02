@@ -1,6 +1,12 @@
 # SwitchLab
 
 ## Current improvements
+- [x] Prevent automatic simulator dismissal, including Escape and clicking outside; retain the explicit close icon. Browser-verified in all three modes.
+- [x] Replace the Shell Customiser blobs with a proportioned Switch and detailed Joy-Cons; colour changes and JSON export verified.
+- [x] Remove the A/Y/B controls while keeping tool filtering.
+- [x] Expand practice into V1, hard-mod workbench and source-checked Switch 2 modes; all three paths verified end to end.
+- [x] Add a playable Home Menu sandbox, homebrew mini-apps, wallpaper upload and practice Tesla overlay; every mini-app verified.
+- [x] Add the Switch 2 guide with verified limitations, then test all new paths and screen sizes (921×587, 1440×1000, 390×844). Reference supports 23.0.1, not all lower firmware; research mode does not claim full CFW.
 - [x] Restore Joy-Con motion for publication without changing its background; named animation shorthands retain timing after production CSS optimization.
 - [x] Refine the practice console and Hekate menus; fit the complete tablet and rail without sideways scrolling.
 - [x] Verify the simulator workflow and animation across desktop and phone sizes (921×587, 1440×1000, 390×844); all 35 tests passed.

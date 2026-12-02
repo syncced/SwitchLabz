@@ -42,6 +42,11 @@ use the editor.
 - Give each Joy-Con its complete named animation shorthand; why: production CSS optimization collapses the nameless shorthand to `none`, losing its timing.
 - The practice simulator renders its native-coordinate display inside a measured, proportionally scaled tablet; why: Nyx menus retain their proportions and the right rail fits narrow viewports without sideways scrolling.
 - Keep the simulator's boot and payload prerequisites in browser-safe, tested helpers in `src/lib/rcm-simulator.ts`; why: practice behavior remains independent of real console transports.
+- Register multi-console practice through `simulator-workstation.tsx`, with separate hardware, research and sandbox views; why: the V1 bootloader does not acquire unrelated board or userland state.
+- Keep board coordinates, diode readings and heat thresholds explicitly illustrative in hardware practice; why: a browser schematic must never serve as a real soldering map or diagnostic guarantee.
+- Gate Switch 2 research practice on source-documented compatibility and keep its sandbox separate from original-Switch CFW apps; why: a filesystem research session must not be presented as full kernel CFW.
+- Keep sandbox saves, pairing, clocks and firmware operations virtual and session-only; why: the training environment must never imply a real connection or modify console data.
+- Render the shell colour preview through `shell-console-art.tsx`; why: complete console geometry and asymmetric controls remain reusable independently of colour inputs.
 - Every tool opens from a home-menu tile into a Dialog overlay with its standard close icon; lab tools are registered in labTools in src/components/lab/lab-sections.tsx; why: keeps the page a tile grid instead of stacked forms.
 - Tool rows on / render through src/components/tile-row.tsx (TileRow) for both toolkit and workbench; why: one carousel, cover art and filter implementation.
 - GitHub repo URL for the Overview icon lives in src/lib/site.ts (REPO_URL); why: one place to set it once the repo exists.

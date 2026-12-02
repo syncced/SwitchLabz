@@ -894,3 +894,324 @@ a.repo-link:hover { color: var(--foreground); }
   .sim-hint { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .joycon-left, .joycon-right, .sim-loading { animation: none; } }
+
+/* Console shell: one proportioned tablet with attached asymmetric Joy-Cons. */
+:root {
+  --shell-glass: oklch(.16 .018 230);
+  --shell-glass-reflect: oklch(.28 .025 230);
+  --shell-ink: oklch(.97 0 0);
+  --shell-glint: oklch(1 0 0 / 28%);
+  --shell-shadow: oklch(0 0 0 / 28%);
+  --pcb-board: oklch(.29 .06 153);
+  --pcb-board-edge: oklch(.48 .04 151);
+  --pcb-trace: oklch(.55 .07 154 / 35%);
+  --pcb-silver: oklch(.65 .008 260);
+  --pcb-silver-dark: oklch(.49 .008 260);
+  --pcb-flux: oklch(.73 .14 90 / 28%);
+  --pcb-flex: oklch(.7 .14 75);
+  --pcb-kapton: oklch(.75 .15 80 / 50%);
+  --sandbox-surface: oklch(.24 0 0);
+  --sandbox-ink: oklch(.96 0 0);
+  --sandbox-muted: oklch(.69 0 0);
+  --sandbox-tile: oklch(.3 0 0);
+  --sandbox-border: oklch(.42 0 0);
+  --sandbox-shade: oklch(.12 0 0 / 80%);
+}
+.tool-filter-row { display: flex; align-items: center; justify-content: flex-end; margin: 10px 0 0; gap: 6px; }
+.tool-filter { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding: 8px 0; color: var(--muted-foreground); }
+.tool-filter input { background: transparent; color: var(--foreground); outline: 0; width: 180px; font-size: 12px; }
+.tool-filter:focus-within { border-color: var(--sw-cyan); }
+.shell-wrap { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.shell-preview { max-width: none; width: 100%; aspect-ratio: 640/300; }
+.shell-wrap .tool-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+.shell-ground { fill: var(--shell-shadow); }
+.shell-bezel, .shell-port { fill: var(--sim-black); }
+.shell-edge { stroke: var(--sim-rail); stroke-width: 1; }
+.shell-seam { stroke: var(--sim-rail); stroke-width: 3; }
+.shell-well { fill: var(--sim-rail); }
+.shell-glass-light { stop-color: var(--shell-glass-reflect); }
+.shell-glass-dark { stop-color: var(--shell-glass); }
+.shell-glass-sheen { fill: var(--shell-glint); opacity: .17; }
+.shell-screen-mark { color: var(--shell-ink); opacity: .55; }
+.shell-screen-mark text { fill: currentColor; text-anchor: middle; font-size: 8px; font-weight: 700; font-family: var(--font-sans); }
+.shell-stick-ring { fill: none; stroke: var(--sim-metal); stroke-width: 1; }
+.shell-reflection { fill: none; stroke: var(--shell-glint); stroke-width: 2; stroke-linecap: round; }
+.shell-button-label { fill: var(--sim-ink); text-anchor: middle; font-size: 8px; font-family: var(--font-sans); }
+.shell-home-glyph { fill: var(--sim-metal); }
+.shell-speaker { stroke: var(--sim-black); stroke-width: 2; stroke-linecap: round; }
+/* Practice workspace tabs and complete tablet framing. */
+.simulator-mode-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.simulator-mode-tabs button { height: 60px; justify-content: flex-start; gap: 10px; padding: 8px 12px; border-radius: 0; border-bottom: 2px solid transparent; color: var(--muted-foreground); }
+.simulator-mode-tabs button[aria-selected=true] { color: var(--foreground); border-color: var(--sw-cyan); background: var(--muted); }
+.simulator-mode-tabs svg { width: 20px; height: 20px; }
+.simulator-mode-tabs span { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.simulator-mode-tabs strong { font-size: 12px; font-weight: 700; }
+.simulator-mode-tabs small { font-size: 10px; font-weight: 400; color: var(--muted-foreground); }
+.simulator-workstation .sim-console { width: min(100%, calc((100dvh - 385px) * 1.78)); }
+.simulator-workstation .sim-tablet { border-color: var(--sim-shell-top); background: linear-gradient(160deg, var(--sim-shell-top), var(--sim-rail) 50%, var(--sim-shell)); }
+.simulator-workstation .sim-session .rail-inspect-control { height: 26px; width: auto; padding: 0 8px; font-size: 10px; }
+.sim-rail-detail { position: absolute; top: 8%; right: 0; width: 230px; max-width: 55%; background: var(--sim-panel); color: var(--sim-ink); border: 1px solid var(--sim-border); padding: 9px; border-radius: 4px; box-shadow: var(--sim-shadow); }
+.sim-rail-detail > span { font-size: 10px; }
+.sim-rail-detail svg { width: 100%; }
+.sim-rail-detail text { fill: var(--sim-ink); text-anchor: middle; font-size: 10px; }
+.rail-detail-metal { fill: var(--sim-rail); stroke: var(--sim-metal); }
+.rail-detail-pin { fill: var(--sim-pin); }
+.rail-detail-bridge { fill: none; stroke: var(--sw-red); stroke-width: 5; }
+.sim-rail-detail small { font-size: 8px; display: block; }
+.simulator-workstation .sim-display .boot-nintendo { background: var(--sim-black); }
+.simulator-workstation .sim-display .boot-badge { font-size: 42px; border-width: 3px; }
+/* Microscope workspace. Board art is deliberately labelled as a teaching schematic. */
+.hardware-workbench { display: flex; flex-direction: column; gap: 10px; }
+.workbench-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 11px; color: var(--muted-foreground); }
+.workbench-heading > span { display: flex; align-items: center; gap: 6px; }
+.workbench-heading svg { width: 14px; height: 14px; }
+.mode-segment { display: flex; background: var(--muted); border-radius: 4px; padding: 2px; }
+.mode-segment button { height: 27px; font-size: 10px; padding: 0 10px; }
+.pcb-stage { position: relative; background: var(--sim-black); border: 1px solid var(--border); aspect-ratio: 2.3; overflow: hidden; border-radius: 6px; display: grid; place-items: center; }
+.pcb-stage.pcb-warning { border-color: var(--sw-red); }
+.pcb-toolbar { position: absolute; z-index: 2; top: 8px; right: 8px; display: flex; align-items: center; gap: 4px; background: var(--sim-panel); border: 1px solid var(--sim-border); color: var(--sim-ink); font-size: 10px; border-radius: 4px; }
+.pcb-toolbar button { width: 27px; height: 27px; color: var(--sim-ink); }
+.pcb-toolbar svg { width: 14px; height: 14px; }
+.pcb-toolbar span { min-width: 32px; text-align: center; }
+.pcb-board { position: relative; width: min(85%, 720px); aspect-ratio: 2; transform-origin: center; transition: transform .25s; }
+.pcb-art { width: 100%; height: 100%; }
+.pcb-substrate { fill: var(--pcb-board); stroke: var(--pcb-board-edge); stroke-width: 2; }
+.pcb-trace-outline { fill: none; stroke: var(--pcb-trace); stroke-width: 1; }
+.pcb-trace { fill: none; stroke: var(--pcb-trace); stroke-width: 1; }
+.pcb-screw-ring { fill: var(--pcb-silver); }
+.pcb-hole { fill: var(--sim-black); }
+.pcb-shield { fill: var(--pcb-silver); stroke: var(--sim-metal); stroke-width: 2; }
+.pcb-shield-inner { fill: var(--pcb-silver-dark); stroke: var(--pcb-silver); }
+.pcb-printed { fill: var(--sim-shell); font: 8px var(--font-mono); text-anchor: middle; }
+.pcb-chip-frame { fill: var(--pcb-silver-dark); }
+.pcb-chip { fill: var(--sim-rail); stroke: var(--sim-metal); }
+.pcb-chip-label { fill: var(--sim-metal); font: 12px var(--font-mono); text-anchor: middle; }
+.pcb-small-label { fill: var(--sim-muted); font: 6px var(--font-mono); text-anchor: middle; }
+.pcb-connector { fill: var(--sim-metal); stroke: var(--sim-rail); stroke-width: 3; }
+.pcb-component { fill: var(--sim-rail); }
+.pcb-component-metal { fill: var(--pcb-silver); }
+.pcb-flex { fill: none; stroke: var(--pcb-flex); stroke-width: 16; opacity: .8; }
+.pcb-flux { fill: var(--pcb-flux); }
+.pcb-kapton { fill: var(--pcb-kapton); stroke: var(--pcb-flex); }
+.pcb-point { position: absolute; z-index: 1; width: 24px; height: 24px; padding: 0; transform: translate(-50%, -50%); border-radius: 50%; background: transparent; overflow: visible; }
+.pcb-point > span { width: 8px; height: 8px; border-radius: 50%; background: var(--sim-pin); border: 1px solid var(--sim-black); }
+.pcb-point.selected { outline: 1px solid var(--sw-cyan); }
+.pcb-point.soldered > span { background: var(--pcb-silver); }
+.pcb-point.tested > span { background: var(--sim-teal); }
+.pcb-point b { position: absolute; top: 100%; font: 8px var(--font-mono); color: var(--sim-ink); background: var(--sim-black); padding: 1px 3px; border-radius: 2px; }
+.pcb-battery { position: absolute; left: 20%; top: 74%; display: flex; gap: 5px; background: var(--sim-panel); border: 1px solid var(--sw-red); color: var(--sim-ink); height: 27px; padding: 0 6px; font-size: 7px; }
+.pcb-battery svg { width: 12px; height: 12px; }
+.pcb-battery.disconnected { border-color: var(--sim-teal); color: var(--sim-teal); }
+.pcb-caption { position: absolute; bottom: 6px; left: 10px; font: 8px var(--font-mono); color: var(--sim-muted); }
+.workbench-instruments { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: center; }
+.diode-meter { padding: 8px 12px; background: var(--sim-panel); border: 1px solid var(--sim-border); border-radius: 4px; color: var(--sim-ink); display: flex; flex-direction: column; gap: 3px; }
+.diode-meter > span { font: 8px var(--font-mono); color: var(--sim-muted); }
+.diode-meter strong { font: 25px var(--font-mono); color: var(--sim-teal); font-variant-numeric: tabular-nums; }
+.diode-meter small { font-size: 13px; }
+.iron-control > span { display: flex; gap: 6px; align-items: center; font-size: 11px; }
+.iron-control svg { width: 14px; height: 14px; }
+.iron-control b { margin-left: auto; }
+.iron-control input { width: 100%; accent-color: var(--sw-cyan); margin-top: 12px; }
+.workbench-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.workbench-actions button { height: 30px; font-size: 10px; gap: 5px; padding: 0 9px; }
+.workbench-actions svg { width: 13px; height: 13px; }
+.workbench-alert { color: var(--sw-red); }
+.workbench-progress { display: flex; gap: 16px; font-size: 10px; color: var(--muted-foreground); }
+.workbench-progress span { display: flex; gap: 5px; align-items: center; }
+.workbench-progress svg { width: 12px; height: 12px; color: var(--sim-teal); }
+/* Switch 2 research path; no false CFW or hardware-connection states. */
+.ns2-practice { display: flex; flex-direction: column; gap: 14px; }
+.ns2-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ns2-console-name { font-size: 20px; font-weight: 800; }
+.ns2-console-name b { color: var(--sw-red); font-size: 29px; }
+.ns2-top label { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted-foreground); }
+.ns2-top select { width: 110px; padding: 6px; font-size: 11px; }
+.ns2-devices { display: grid; grid-template-columns: minmax(0, 1.4fr) 80px minmax(0, 1fr); align-items: center; gap: 8px; }
+.ns2-device { display: flex; align-items: stretch; aspect-ratio: 2.25; background: var(--sim-black); padding: 12px 0; border-radius: 25px; border: 1px solid var(--sim-border); overflow: hidden; }
+.ns2-screen { flex: 1; background: var(--sim-black); border: 1px solid var(--sim-panel-raised); min-width: 0; display: flex; flex-direction: column; }
+.ns2-joycon { width: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.ns2-joycon i { width: 21px; height: 21px; border-radius: 50%; background: var(--sim-panel); border: 2px solid var(--sim-metal); }
+.ns2-joycon.left i { border-color: var(--sw-cyan); }
+.ns2-joycon.right i { border-color: var(--sw-red); }
+.ns2-joycon span { width: 17px; height: 17px; background: var(--sim-metal); clip-path: polygon(33% 0,66% 0,66% 33%,100% 33%,100% 66%,66% 66%,66% 100%,33% 100%,33% 66%,0 66%,0 33%,33% 33%); }
+.smilebasic-bar { padding: 5px 8px; background: var(--sim-panel); color: var(--sim-ink); font: 9px var(--font-mono); }
+.smilebasic-code { display: flex; flex-direction: column; gap: 10px; padding: 12px; font: 10px var(--font-mono); color: var(--sim-ink); }
+.smilebasic-code > span { color: var(--sw-cyan); font-size: 8px; }
+.smilebasic-code code { white-space: pre-line; line-height: 1.8; }
+.smilebasic-code b { color: var(--sim-teal); font-size: 8px; }
+.ns2-link { display: flex; flex-direction: column; gap: 5px; align-items: center; text-align: center; font-size: 9px; color: var(--muted-foreground); }
+.ns2-link svg { color: var(--sw-cyan); width: 22px; height: 22px; }
+.ns2-terminal { border: 1px solid var(--sim-border); border-radius: 4px; background: var(--sim-black); color: var(--sim-ink); min-width: 0; min-height: 160px; }
+.ns2-terminal > div { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-bottom: 1px solid var(--sim-border); font-size: 9px; }
+.ns2-terminal svg { width: 13px; height: 13px; }
+.ns2-terminal span { margin-left: auto; font-size: 7px; color: var(--sim-teal); }
+.ns2-terminal pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px; font: 10px/1.7 var(--font-mono); }
+.ns2-compatibility { display: flex; gap: 8px; font-size: 11px; align-items: center; padding: 10px 12px; border-left: 3px solid var(--sw-red); background: var(--muted); color: var(--foreground); }
+.ns2-compatibility.documented { border-color: var(--sim-teal); }
+.ns2-compatibility svg { width: 16px; height: 16px; flex-shrink: 0; }
+.ns2-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ns2-steps button { height: 36px; font-size: 10px; padding: 0 8px; gap: 5px; }
+.ns2-steps svg { width: 13px; height: 13px; }
+.ns2-bottom { display: flex; align-items: center; gap: 12px; font-size: 11px; }
+.ns2-bottom p { flex: 1; }
+.ns2-bottom button { font-size: 11px; }
+.ns2-practice .sim-disclaimer a { text-decoration: underline; }
+/* Playable native 1280×720 Home Menu practice environment. */
+.sandbox-host { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; color: var(--sandbox-ink); background: var(--sandbox-surface); }
+.sandbox-white { --sandbox-surface: var(--sim-home); --sandbox-ink: var(--sim-home-ink); --sandbox-muted: var(--sim-metal); --sandbox-tile: var(--sim-home-tile); --sandbox-border: var(--sim-metal); }
+.sandbox-native { position: absolute; width: 1280px; height: 720px; transform-origin: top left; background: var(--sandbox-surface); color: var(--sandbox-ink); padding: 38px 45px 20px; display: flex; flex-direction: column; gap: 22px; font: 24px var(--font-sans); }
+.sandbox-wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; pointer-events: none; }
+.sandbox-native > :not(.sandbox-wallpaper) { position: relative; }
+.sandbox-top { display: flex; align-items: center; gap: 18px; flex-shrink: 0; height: 56px; }
+.sandbox-avatar { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--sw-red); color: var(--shell-ink); }
+.sandbox-avatar svg { width: 33px; height: 33px; }
+.sandbox-user { display: flex; flex-direction: column; gap: 4px; font-size: 23px; }
+.sandbox-user > span { font-size: 14px; color: var(--sandbox-muted); }
+.sandbox-top time { margin-left: auto; font-size: 26px; font-variant-numeric: tabular-nums; }
+.sandbox-top > svg { width: 28px; height: 28px; }
+.sandbox-selected-name { color: var(--sw-cyan); font-size: 28px; margin: 14px 48px -4px; height: 36px; flex-shrink: 0; }
+.sandbox-game-row { display: flex; align-items: center; gap: 12px; }
+.sandbox-game-row > button { width: 32px; color: var(--sandbox-ink); flex-shrink: 0; }
+.sandbox-game-row > button svg { width: 30px; height: 30px; }
+.sandbox-game-track { display: grid; grid-auto-flow: column; grid-auto-columns: 242px; gap: 20px; overflow: auto; scrollbar-width: none; padding: 12px 10px; scroll-snap-type: x mandatory; }
+.sandbox-game { width: 242px; height: 242px; border-radius: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 18px; color: var(--shell-ink); font-size: 21px; white-space: normal; scroll-snap-align: start; }
+.sandbox-game.selected { outline: 4px solid var(--sw-cyan); outline-offset: 4px; }
+.sandbox-game svg { width: 105px; height: 105px; stroke-width: 1.3; }
+.sandbox-art-cyan, .sandbox-art-cyan:hover { background: var(--sw-cyan); }
+.sandbox-art-red, .sandbox-art-red:hover { background: var(--sw-red); }
+.sandbox-art-gold, .sandbox-art-gold:hover { background: var(--sw-zelda); }
+.sandbox-art-mint, .sandbox-art-mint:hover { background: var(--sw-ac-mint); color: var(--sim-home-ink); }
+.sandbox-art-purple, .sandbox-art-purple:hover { background: var(--sw-splat-purple); }
+.sandbox-game:hover { color: var(--shell-ink); }
+.sandbox-system-row { display: flex; align-items: center; justify-content: center; gap: 35px; margin-top: 20px; }
+.sandbox-system-row button { width: 65px; height: 65px; border-radius: 50%; background: var(--sandbox-tile); color: var(--sandbox-ink); }
+.sandbox-system-row button:first-child { color: var(--sw-cyan); }
+.sandbox-system-row svg { width: 32px; height: 32px; }
+.sandbox-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--sandbox-border); padding: 16px 0 0; margin-top: auto; font-size: 17px; color: var(--sandbox-muted); }
+.sandbox-footer > div { display: flex; align-items: center; gap: 12px; }
+.sandbox-footer button { font-size: 18px; color: var(--sandbox-ink); }
+.sandbox-footer svg { width: 24px; height: 24px; }
+.sandbox-status { font-size: 17px; line-height: 1.4; color: var(--sw-cyan); padding: 8px 12px; background: var(--sandbox-tile); border-left: 3px solid var(--sw-cyan); }
+.sandbox-app { display: flex; flex-direction: column; min-height: 0; flex: 1; gap: 15px; }
+.sandbox-app-heading { display: flex; align-items: center; gap: 15px; border-bottom: 2px solid var(--sandbox-border); padding-bottom: 15px; }
+.sandbox-app-heading > button { width: 42px; height: 42px; color: var(--sandbox-ink); }
+.sandbox-app-heading svg { width: 28px; height: 28px; }
+.sandbox-app-heading h3 { font-size: 34px; font-weight: 400; }
+.sandbox-app-heading > span { margin-left: auto; font: 14px var(--font-mono); color: var(--sandbox-muted); }
+.hb-apps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 15px; }
+.hb-app { height: 150px; display: flex; gap: 22px; padding: 22px; justify-content: flex-start; background: var(--sandbox-tile); color: var(--sandbox-ink); border: 1px solid var(--sandbox-border); border-radius: 5px; }
+.hb-app:hover { background: var(--sandbox-tile); border-color: var(--sw-cyan); color: var(--sandbox-ink); }
+.hb-app > svg { width: 65px; height: 65px; color: var(--sw-cyan); }
+.hb-app > span { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.hb-app strong { font-size: 29px; font-weight: 600; }
+.hb-app small { font-size: 18px; color: var(--sandbox-muted); }
+.sandbox-app-content { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding: 10px 24px; overflow-y: auto; min-height: 0; font-size: 23px; }
+.sandbox-app-content > svg { width: 50px; height: 50px; color: var(--sw-cyan); }
+.sandbox-app-content h4 { font-size: 30px; font-weight: 600; }
+.sandbox-app-content > p { color: var(--sandbox-muted); font-size: 22px; line-height: 1.6; }
+.sandbox-app-content button { height: 46px; padding: 0 22px; font-size: 21px; border-color: var(--sandbox-border); }
+.sandbox-app-content code { font: 17px/1.7 var(--font-mono); }
+.sandbox-save-title { display: flex; align-items: center; gap: 20px; }
+.sandbox-save-title svg { width: 54px; height: 54px; color: var(--sw-cyan); }
+.sandbox-save-title > div { display: flex; flex-direction: column; gap: 8px; }
+.sandbox-save-title span { font-size: 18px; color: var(--sandbox-muted); }
+.sandbox-save-list { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.sandbox-save-list > div { display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--sandbox-border); padding-bottom: 12px; }
+.sandbox-save-list > div > span { margin-right: auto; }
+.sandbox-save-list svg { width: 25px; height: 25px; }
+.sandbox-save-list > p { color: var(--sandbox-muted); }
+.sandbox-figures { display: flex; gap: 16px; }
+.sandbox-figures button { height: 90px; flex-direction: column; gap: 8px; }
+.sandbox-figures svg { width: 28px; height: 28px; }
+.sandbox-controller svg { width: 160px; height: 100px; color: var(--sw-cyan); }
+.signal-game { width: 100%; }
+.signal-game > div:first-child { display: flex; justify-content: space-between; width: 100%; align-items: center; }
+.signal-grid { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.signal-grid button { height: 110px; background: var(--sandbox-tile); color: var(--sandbox-muted); border: 1px solid var(--sandbox-border); padding: 10px; }
+.signal-grid button.lit { background: var(--sw-cyan); color: var(--sim-black); }
+.signal-grid svg { width: 48px; height: 48px; }
+.sandbox-native > .tesla-overlay { position: absolute; top: 0; right: 0; bottom: 0; width: 430px; padding: 24px; background: var(--sandbox-shade); backdrop-filter: blur(15px); border-left: 2px solid var(--sw-cyan); display: flex; flex-direction: column; gap: 20px; color: var(--shell-ink); }
+.tesla-heading { display: flex; justify-content: space-between; align-items: center; font-size: 30px; }
+.tesla-heading button { width: 36px; height: 36px; color: var(--shell-ink); }
+.tesla-heading svg { width: 25px; height: 25px; }
+.tesla-overlay small { color: var(--sw-cyan); font: 13px var(--font-mono); }
+.tesla-overlay h4 { font-size: 22px; font-weight: 500; border-block: 1px solid var(--sim-border); padding: 18px 0; }
+.tesla-overlay label { display: flex; flex-wrap: wrap; font-size: 21px; gap: 14px; }
+.tesla-overlay label b { margin-left: auto; font-weight: 400; }
+.tesla-overlay input, .tesla-overlay select { width: 100%; background: var(--sim-panel); color: var(--sim-ink); border: 1px solid var(--sim-border); padding: 8px; font-size: 18px; }
+.tesla-overlay input[type=range] { accent-color: var(--sw-cyan); padding: 0; }
+.tesla-reading { display: flex; flex-direction: column; gap: 15px; }
+.tesla-reading span { display: flex; justify-content: space-between; font-size: 21px; color: var(--sim-muted); }
+.tesla-reading b { color: var(--sim-ink); }
+.tesla-overlay p { font-size: 17px; line-height: 1.6; color: var(--sim-muted); }
+.tesla-overlay code { font: 16px/1.7 var(--font-mono); overflow-wrap: anywhere; }
+.tesla-overlay > button { height: 45px; font-size: 18px; }
+.switch2-sandbox { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 700px) {
+  .simulator-mode-tabs button { padding: 6px; gap: 5px; height: 52px; }
+  .simulator-mode-tabs strong { font-size: 10px; }
+  .simulator-mode-tabs small { font-size: 8px; }
+  .simulator-mode-tabs svg { width: 15px; height: 15px; }
+  .workbench-heading { flex-wrap: wrap; }
+  .workbench-heading > span { font-size: 9px; }
+  .pcb-stage { aspect-ratio: 1.7; }
+  .pcb-board { width: 100%; }
+  .pcb-point { width: 20px; height: 20px; }
+  .pcb-point b { font-size: 6px; }
+  .pcb-battery { height: 20px; font-size: 5px; }
+  .pcb-battery svg { width: 9px; height: 9px; }
+  .workbench-instruments { grid-template-columns: 130px minmax(0, 1fr); gap: 10px; }
+  .ns2-devices { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ns2-link { flex-direction: row; justify-content: center; }
+  .ns2-terminal { min-height: 125px; }
+  .ns2-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ns2-top { flex-wrap: wrap; }
+  .ns2-top label { margin-left: auto; }
+  .ns2-bottom { flex-wrap: wrap; }
+  .ns2-bottom p { flex-basis: 100%; }
+  .shell-wrap .tool-form { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) { .simulator-workstation .sim-console { width: 100%; } }
+@media (max-height: 700px) and (min-width: 700px) {
+  .hardware-workbench { gap: 7px; }
+  .hardware-workbench .pcb-stage { max-height: 215px; }
+  .hardware-workbench .pcb-board { width: min(70%, 430px); }
+  .ns2-devices { max-height: 185px; }
+}
+@media (prefers-reduced-motion: reduce) { .pcb-board { transition: none; } }
+.shell-dialog { max-width: 1050px; }
+.shell-dialog .shell-wrap { grid-template-columns: minmax(0, 1fr) 240px; }
+.shell-dialog .shell-wrap .tool-form { grid-template-columns: minmax(0, 1fr); }
+.shell-dialog .lab-intro { margin-bottom: 8px; }
+.expanded-sandbox { display: flex; flex-direction: column; gap: 10px; }
+.expanded-sandbox > .sandbox-host, .switch2-sandbox > .sandbox-host { width: min(100%, calc((100dvh - 270px) * 1.7778)); margin: auto; }
+.simulator-workstation { --primary: var(--sw-cyan); --primary-foreground: var(--sim-black); }
+@media (max-height: 700px) and (min-width: 700px) {
+  .shell-dialog .shell-wrap { grid-template-columns: minmax(0, 1fr) 240px; }
+  .shell-dialog .tool-explainer { margin-block: 8px; }
+  .shell-dialog .tool-explainer > div { padding: 10px; }
+  .shell-dialog .shell-preview { max-height: 230px; }
+  .simulator-workstation .sim-console { width: min(100%, calc((100dvh - 390px) * 1.78)); }
+  .hardware-workbench .pcb-stage { max-height: 166px; }
+  .hardware-workbench .pcb-board { width: min(65%, 340px); }
+  .hardware-workbench .diode-meter { padding: 5px 10px; }
+  .hardware-workbench .diode-meter strong { font-size: 20px; }
+  .ns2-practice { gap: 9px; }
+  .ns2-devices .ns2-device { max-height: 155px; width: 100%; aspect-ratio: auto; }
+  .ns2-terminal { min-height: 135px; }
+  .ns2-compatibility { padding: 7px 10px; }
+}
+@media (max-width: 700px) {
+  .shell-dialog .shell-wrap { grid-template-columns: minmax(0, 1fr); }
+  .shell-dialog .shell-wrap .tool-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shell-dialog .color-field { flex-wrap: wrap; font-size: 10px; }
+  .ns2-practice { gap: 8px; }
+  .ns2-top { gap: 5px; }
+  .ns2-console-name { font-size: 17px; }
+  .ns2-devices .ns2-device { padding-block: 8px; }
+  .ns2-terminal { min-height: 95px; }
+  .ns2-terminal pre { font-size: 9px; padding: 7px; line-height: 1.5; }
+  .ns2-compatibility { padding: 7px 8px; font-size: 10px; }
+  .ns2-bottom { gap: 5px; }
+  .ns2-bottom p { font-size: 10px; }
+}

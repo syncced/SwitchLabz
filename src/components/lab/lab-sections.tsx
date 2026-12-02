@@ -3,7 +3,7 @@ import { Cpu, Gamepad2, Gauge, Image as ImageIcon, PackageOpen, Palette, ShieldC
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { TileRow } from '@/components/tile-row';
 import { SdPackBuilder } from './sd-pack-builder';
-import { RcmSimulator } from './rcm-simulator';
+import { SimulatorWorkstation } from './simulator-workstation';
 import { BanAuditor, ControllerLab, MediaGallery, ShellCustomiser, SysClkBuilder } from './power-tools';
 import { BootlogoStudio, CrashDoctor, SaveOrganiser, SdBenchmark } from './diagnostics';
 
@@ -11,7 +11,7 @@ export interface LabTool { id: string; title: string; blurb: string; group: stri
 
 export const labTools: LabTool[] = [
   { id: 'quickstart-pack', title: 'SD Card Pack Builder', blurb: 'Tick what you want and get one ready-to-extract SD card zip.', group: 'SET UP', icon: PackageOpen, tone: 'green', Body: SdPackBuilder },
-  { id: 'boot-trainer', title: 'RCM & Hekate Simulator', blurb: 'Practise RCM and Hekate menus on a virtual V1 first.', group: 'PRACTICE', icon: TabletSmartphone, tone: 'cyan', Body: RcmSimulator },
+  { id: 'boot-trainer', title: 'RCM & Hekate Simulator', blurb: 'RCM, hardware workbench and Switch 2 research — practice only.', group: 'PRACTICE', icon: TabletSmartphone, tone: 'cyan', Body: SimulatorWorkstation },
   { id: 'controller-lab', title: 'Joy-Con Diagnostic Lab', blurb: 'Live stick circularity and button tests for your controller.', group: 'POWER TOOL', icon: Gamepad2, tone: 'blue', Body: ControllerLab },
   { id: 'shell-studio', title: 'Shell Customiser', blurb: 'Pick Joy-Con colours and copy the exact hex codes.', group: 'POWER TOOL', icon: Palette, tone: 'rose', Body: ShellCustomiser },
   { id: 'clock-profiles', title: 'sys-clk Profile Builder', blurb: 'Build a sys-clk config.ini for your model and preset.', group: 'POWER TOOL', icon: Cpu, tone: 'amber', Body: SysClkBuilder },
@@ -30,7 +30,7 @@ export function LabTiles({ onOpen, filter }: { onOpen: (id: string) => void; fil
 export function LabDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
   const t = labTools.find((x) => x.id === id);
   return <Dialog open={!!t} onOpenChange={(o) => { if (!o) onClose(); }}>
-    {t && <DialogContent className={t.id === 'boot-trainer' ? 'modal-tool simulator-dialog' : 'modal-tool'}>
+    {t && <DialogContent className={t.id === 'boot-trainer' ? 'modal-tool simulator-dialog' : t.id === 'shell-studio' ? 'modal-tool shell-dialog' : 'modal-tool'} onEscapeKeyDown={(e) => { if (t.id === 'boot-trainer') e.preventDefault(); }} onInteractOutside={(e) => { if (t.id === 'boot-trainer') e.preventDefault(); }}>
       <DialogHeader><DialogTitle>{t.title}</DialogTitle><DialogDescription className="modal-description">{t.blurb}</DialogDescription></DialogHeader>
       <t.Body /></DialogContent>}
   </Dialog>;

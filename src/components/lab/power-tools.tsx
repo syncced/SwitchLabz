@@ -5,6 +5,7 @@ import { downloadBytes, safeLocalUrl } from '@/lib/console-tools';
 import { auditExosphere, auditHosts, circularity, clkProfile, sysClkIni, type AuditCheck, type ClkModel, type ClkPreset } from '@/lib/pro-tools';
 import { strToU8 } from 'fflate';
 import { LabCard, PassBadge } from './lab-card';
+import { ShellConsoleArt } from './shell-console-art';
 
 const buttonNames = ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', 'Minus', 'Plus', 'L-stick', 'R-stick', 'Up', 'Down', 'Left', 'Right', 'Home', 'Capture'];
 
@@ -50,18 +51,13 @@ export function ControllerLab() {
 }
 
 export function ShellCustomiser() {
-  const [c, setC] = useState({ body: '#1EDCE6', buttons: '#1E1E1E', leftGrip: '#1EDCE6', rightGrip: '#FF5A4E', sticks: '#2A2A2A' });
+  const [c, setC] = useState({ body: '#292929', buttons: '#1E1E1E', leftGrip: '#00C3E3', rightGrip: '#FF4554', sticks: '#2A2A2A' });
   const [copied, setCopied] = useState('');
   const fields = [['body', 'Body'], ['buttons', 'Buttons'], ['leftGrip', 'Left grip'], ['rightGrip', 'Right grip'], ['sticks', 'Thumbsticks']] as const;
   const text = fields.map(([k, l]) => `${l}: ${c[k].toUpperCase()}`).join('\n');
   return <LabCard id="shell-customiser" title="Joy-Con Shell Customiser & Hex Colour Sync" what="Pick body, button, grip and thumbstick colours on a live preview, then copy or download the exact hex codes." need="A colour-writing tool such as Joy-Con Toolkit or hid-joycon to write the codes into your controller’s SPI memory. SwitchLab does not write to controllers.">
     <div className="shell-wrap">
-      <svg viewBox="0 0 220 120" className="shell-preview" role="img" aria-label="Joy-Con colour preview">
-        <rect x="10" y="10" width="70" height="100" rx="30" fill={c.leftGrip} /><rect x="140" y="10" width="70" height="100" rx="30" fill={c.rightGrip} />
-        <rect x="60" y="10" width="100" height="100" rx="6" fill={c.body} opacity="0.9" />
-        <circle cx="40" cy="40" r="11" fill={c.sticks} /><circle cx="180" cy="78" r="11" fill={c.sticks} />
-        {[[40, 70], [40, 90], [30, 80], [50, 80], [180, 30], [180, 50], [170, 40], [190, 40]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="5" fill={c.buttons} />)}
-      </svg>
+      <ShellConsoleArt colours={c} />
       <div className="tool-form">{fields.map(([k, l]) => <label key={k} className="color-field">{l}<input type="color" value={c[k]} onChange={(e) => setC({ ...c, [k]: e.target.value })} /><code>{c[k].toUpperCase()}</code></label>)}</div>
     </div>
     <div className="modal-actions"><Button variant="outline" onClick={() => { void navigator.clipboard.writeText(text).then(() => setCopied('Copied!')); }}><Copy />{copied || 'Copy hex codes'}</Button><Button variant="outline" onClick={() => downloadBytes(strToU8(JSON.stringify(c, null, 2)), 'switchlab-joycon-colours.json', 'application/json')}><Download />Download JSON</Button></div>

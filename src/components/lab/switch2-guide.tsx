@@ -1,0 +1,14 @@
+export function Switch2Guide() {
+  return <section className="guide-section" id="switch2-guide">
+    <div className="eyebrow">08 / NINTENDO SWITCH 2</div><h2>Nintendo Switch 2 Modding (ns2jb)</h2>
+    <div className="guide-prose">
+      <p>Switch 2 (BEE-001) uses a different research path from the original Switch. ns2jb chains an entry point in SmileBASIC 4 with a filesystem-service exploit. It is a tethered research session, not an Atmosphère installation, and it does not install persistence or full kernel custom firmware. Restarting the console ends the session.</p>
+      <h3>Documented requirements, not a blanket compatibility promise</h3>
+      <p>The maintained <a href="https://github.com/mhzsajan/ns2jb" target="_blank" rel="noreferrer">ns2jb filesystem demonstration</a> documents system software 23.0.1, SmileBASIC 4.4.9, more than 20 MiB free in its save area, and a computer on the same reachable local network with Node.js 22 or newer. Other firmware versions are untested by that project. Its current host uses <code>node run.cjs</code>, with a setup check through <code>node doctor.cjs</code>; older instructions using <code>load.cjs</code> may refer to a different revision. Read the exact revision’s instructions rather than mixing guides.</p>
+      <h3>What it does and does not unlock</h3>
+      <p>The reference demo exercises native functions in the filesystem service and cleans up its changes. Separate research tools explore save access and other workflows, but the demo is not a game loader or a general-purpose CFW package. RomFS/ExeFS mods and save extraction depend on the specific additional project and its documented support. SwitchLab’s Switch 2 mode is only a browser practice session; its mod-folder preview does not install or run mods. Original-Switch tools such as Hekate, Tesla, Daybreak and emuiibo are not represented as working Switch 2 software.</p>
+      <h3>Updates and availability</h3>
+      <p><a href="https://www.techpowerup.com/354664/nintendo-switch-2-jailbreak-reportedly-patched-with-firmware-23-5-0" target="_blank" rel="noreferrer">Reporting on firmware 23.5.0</a> describes the operating-system escape as patched and SmileBASIC 4 as removed from the eShop following disclosure. Do not assume a lower version is supported or that the required app is still obtainable. An ordinary exFAT microSD card is not a substitute for microSD Express when Switch 2 requires Express storage; the reference demonstration does not list an SD card as its entry-point prerequisite.</p>
+    </div><div className="notice">Research reference checked 2 December 2026. No exploit is delivered by this website, no Nintendo login is requested, and no firmware downgrade or ban protection is promised.</div>
+  </section>;
+}
