@@ -84,6 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "SwitchLab — Your Switch, unlocked" },
       { name: "description", content: "A home for Nintendo Switch homebrew, console tools, and clear modding guides." },
       { name: "author", content: "SwitchLab" },
+      { name: "google-site-verification", content: "4Lxg-CrfM1A8oMzjJSL36dVRfUML421YO82hWLn8278" },
       { property: "og:title", content: "SwitchLab — Your Switch, unlocked" },
       { property: "og:description", content: "A home for Nintendo Switch homebrew, console tools, and clear modding guides." },
       { property: "og:type", content: "website" },
