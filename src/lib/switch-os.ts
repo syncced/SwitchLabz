@@ -23,8 +23,8 @@ export type UiSound = 'hover' | 'launch' | 'close';
 export class SwitchAudio {
   private context: AudioContext | null = null;
   private lastHover = 0;
-  async play(kind: UiSound, muted: boolean) {
-    if (muted || typeof window === 'undefined' || !window.AudioContext) return;
+  async play(kind: UiSound, muted: boolean, volume = 65) {
+    if (muted || volume <= 0 || typeof window === 'undefined' || !window.AudioContext) return;
     try {
       this.context ??= new window.AudioContext();
       const context = this.context;
@@ -43,7 +43,7 @@ export class SwitchAudio {
       oscillator.frequency.setValueAtTime(kind === 'launch' ? 880 : kind === 'close' ? 550 : 1100, now);
       oscillator.frequency.exponentialRampToValueAtTime(kind === 'close' ? 230 : 620, now + duration);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(kind === 'hover' ? 0.035 : 0.065, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime((kind === 'hover' ? 0.035 : 0.065) * Math.min(100, volume) / 65, now + 0.004);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       oscillator.connect(gain);
       gain.connect(context.destination);

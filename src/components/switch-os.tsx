@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { Download, Gamepad2, Images, LockKeyhole, Moon, Sun, UserRound, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
+import { Download, Gamepad2, Images, LockKeyhole, Settings, UserRound, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { advanceUnlock, controllerAPresses, type UiSound } from '@/lib/switch-os';
 
-export function SwitchStatus({ clock, white, muted, online, onTheme, onMute }: { clock: string; white: boolean; muted: boolean; online: boolean; onTheme: () => void; onMute: () => void }) {
+export function SwitchStatus({ clock, muted, online, onSettings, onMute }: { clock: string; muted: boolean; online: boolean; onSettings: () => void; onMute: () => void }) {
   return <div className="switch-status" aria-label="Switch status">
     <time aria-label="Current time">{clock || '\u00a0'}</time>
     <span title={online ? 'Browser online — not a console connection' : 'Browser offline'} aria-label={online ? 'Browser online' : 'Browser offline'}>{online ? <Wifi /> : <WifiOff />}</span>
-    <Button variant="ghost" size="icon" onClick={onTheme} aria-label={white ? 'Use Basic Black theme' : 'Use Basic White theme'} title={white ? 'Basic White · switch to Basic Black' : 'Basic Black · switch to Basic White'}>{white ? <Moon /> : <Sun />}</Button>
+    <Button variant="ghost" size="icon" onClick={onSettings} aria-label="Open System Settings" title="System Settings"><Settings /></Button>
     <Button variant="ghost" size="icon" onClick={onMute} aria-pressed={muted} aria-label={muted ? 'Unmute UI sounds' : 'Mute UI sounds'} title={muted ? 'Unmute UI sounds' : 'Mute UI sounds'}>{muted ? <VolumeX /> : <Volume2 />}</Button>
   </div>;
 }

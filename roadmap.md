@@ -1,6 +1,8 @@
 # SwitchLab
 
 ## Current improvements
+- [x] Add six themes and a tabbed settings icon next to Wi-Fi, with an elevated clock.
+- [x] Refine motion and add a three-second interactive startup; settings, replay and mobile layouts browser-verified; all 47 tests pass. Preferences last for this visit only.
 - [x] Prevent automatic simulator dismissal, including Escape and clicking outside; retain the explicit close icon. Browser-verified in all three modes.
 - [x] Replace the Shell Customiser blobs with a proportioned Switch and detailed Joy-Cons; colour changes and JSON export verified.
 - [x] Remove the A/Y/B controls while keeping tool filtering.

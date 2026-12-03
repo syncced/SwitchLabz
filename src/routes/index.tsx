@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { TileRow } from '@/components/tile-row';
 import { SwitchStatus, SwitchSystemRow, SwitchLockScreen } from '@/components/switch-os';
 import { SwitchAudio, type UiSound } from '@/lib/switch-os';
+import { WorkspaceSettingsDialog } from '@/components/workspace-settings';
+import { StartupSplash } from '@/components/startup-splash';
+import { defaultSettings, formatWorkspaceClock } from '@/lib/workspace-settings';
 import { Github, Search } from 'lucide-react';
 import { REPO_URL } from '@/lib/site';
 import { ArrowDownToLine, ArrowRight, BookOpen, Box, Cable, ChevronRight, CircleCheck, CircleHelp, Code2, Download, ExternalLink, FileArchive, FolderOpen, Gamepad2, HardDrive, Heart, House, Image, Info, ScanSearch, TriangleAlert, Menu, MonitorPlay,  Radio, Rocket, ShieldCheck, SlidersHorizontal, Sparkles, Usb, Wifi, X, Zap } from 'lucide-react';
@@ -47,19 +50,27 @@ function Index() {
   const [releases, setReleases] = useState<Record<string, ReleaseInfo>>({});
   const [filter, setFilter] = useState('');
   const [clock, setClock] = useState('');
-  const [white, setWhite] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [settings, setSettings] = useState({ ...defaultSettings });
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [startup, setStartup] = useState(true);
+  const [startupKey, setStartupKey] = useState(0);
+  const muted = settings.muted;
   const [online, setOnline] = useState(false);
   const [locked, setLocked] = useState(false);
   const audio = useRef<SwitchAudio | null>(null);
-  function play(kind: UiSound) { audio.current ??= new SwitchAudio(); void audio.current.play(kind, muted); }
+  function play(kind: UiSound) { if (kind === 'hover' && !settings.hoverSounds) return; audio.current ??= new SwitchAudio(); void audio.current.play(kind, muted, settings.volume); }
   function changeTool(next: ToolId | null) { play(next ? 'launch' : 'close'); setTool(next); }
   function changeLab(next: string | null) { play(next ? 'launch' : 'close'); setLab(next); }
   useEffect(() => {
-    document.documentElement.dataset['switchTheme'] = white ? 'white' : 'black';
-    document.documentElement.classList.toggle('dark', !white);
-    return () => { delete document.documentElement.dataset['switchTheme']; document.documentElement.classList.remove('dark'); };
-  }, [white]);
+    const root = document.documentElement;
+    root.dataset['switchTheme'] = settings.theme;
+    root.dataset['motion'] = settings.reducedMotion ? 'reduced' : 'full';
+    root.dataset['ambient'] = String(settings.ambient);
+    root.dataset['glow'] = String(settings.selectionGlow);
+    root.dataset['compact'] = String(settings.compact);
+    root.classList.toggle('dark', settings.theme !== 'white' && settings.theme !== 'mint');
+    return () => { for (const key of ['switchTheme', 'motion', 'ambient', 'glow', 'compact']) delete root.dataset[key]; root.classList.remove('dark'); };
+  }, [settings]);
   useEffect(() => {
     const sync = () => setOnline(navigator.onLine);
     sync(); window.addEventListener('online', sync); window.addEventListener('offline', sync);
@@ -74,12 +85,13 @@ function Index() {
     const focus = (event: FocusEvent) => { if (event.target instanceof Element && event.target.matches('.game-tile')) play('hover'); };
     document.addEventListener('pointerover', hover); document.addEventListener('focusin', focus);
     return () => { document.removeEventListener('pointerover', hover); document.removeEventListener('focusin', focus); };
-  }, [muted]);
-  useEffect(() => { const tick = () => setClock(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })); tick(); const t = setInterval(tick, 1000); return () => clearInterval(t); }, []);
+  }, [muted, settings.hoverSounds, settings.volume]);
+  useEffect(() => { const tick = () => setClock(formatWorkspaceClock(new Date(), settings)); tick(); const t = setInterval(tick, 1000); return () => clearInterval(t); }, [settings.hour12, settings.seconds]);
   function jump(id: string) { setActive(id); setMenuOpen(false); }
   return <div className="app-shell" id="overview">
+    <div className="workspace-ambient" aria-hidden="true" />
     {menuOpen && <div className="sidebar-shade" onClick={() => setMenuOpen(false)} />}
-    <aside className={`sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
+    <aside inert={startup} className={`sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
       <a href="#overview" className="brand" onClick={() => jump('overview')} aria-label="SwitchLab home"><div className="brand-symbol"><SwitchLogo size={26} /></div><div><div className="brand-name">Switch<span>Lab</span></div><div className="brand-sub">YOUR SWITCH. YOUR WAY.</div></div></a>
       <div className="sidebar-content">
         <a href="#getting-started" className="nav-link get-started" onClick={() => jump('getting-started')}><Rocket />How to Get Started<ArrowRight className="nav-arrow" /></a>
@@ -99,11 +111,11 @@ function Index() {
       </div>
       <div className="sidebar-bottom"><a className="community-link" href="https://github.com/switchbrew" target="_blank" rel="noreferrer"><Code2 size={16} />Built for the community<ExternalLink size={12} className="ml-auto" /></a><div className="sidebar-footline"><span>SwitchLab v1.1</span><span className="flex items-center gap-1.5"><span className="status-dot" />LOCAL FIRST</span></div></div>
     </aside>
-    <div className="workspace">
+    <div className="workspace" inert={startup}>
       <header className="topbar">
         <Button size="icon" variant="ghost" className="menu-toggle" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
         <div className="breadcrumb"><House /><span>Workspace</span><ChevronRight /><strong>Overview</strong>{REPO_URL ? <a href={REPO_URL} target="_blank" rel="noreferrer" className="repo-link" aria-label="View SwitchLab source on GitHub" title="View source on GitHub"><Github size={16} /></a> : <span className="repo-link is-pending" title="GitHub repository coming soon" aria-label="GitHub repository coming soon"><Github size={16} /></span>}</div>
-        <div className="topbar-right"><SwitchStatus clock={clock} white={white} muted={muted} online={online} onTheme={() => { play('launch'); setWhite(!white); }} onMute={() => { if (muted) { audio.current ??= new SwitchAudio(); void audio.current.play('launch', false); } setMuted(!muted); }} /><span className="local-label"><span className={`status-dot ${connected ? '' : 'offline'}`} />{connected ? 'HTTP server reached' : 'No console connected'}</span><Button variant="outline" className="connect-button" onClick={() => changeTool('connect')}><Cable />Connect Switch</Button><a href="#faq" aria-label="Help and frequently asked questions" className="hidden sm:block text-muted-foreground"><CircleHelp size={17} /></a></div>
+        <div className="topbar-right"><SwitchStatus clock={clock} muted={muted} online={online} onSettings={() => { play('launch'); setSettingsOpen(true); }} onMute={() => { if (muted) { audio.current ??= new SwitchAudio(); void audio.current.play('launch', false, settings.volume); } setSettings({ ...settings, muted: !muted }); }} /><span className="local-label"><span className={`status-dot ${connected ? '' : 'offline'}`} />{connected ? 'HTTP server reached' : 'No console connected'}</span><Button variant="outline" className="connect-button" onClick={() => changeTool('connect')}><Cable />Connect Switch</Button><a href="#faq" aria-label="Help and frequently asked questions" className="hidden sm:block text-muted-foreground"><CircleHelp size={17} /></a></div>
       </header>
       <main className="main-content">
         <section className="hero lock-hero" aria-label="Welcome to SwitchLab">
@@ -127,6 +139,8 @@ function Index() {
     <LabDrawer id={lab} onClose={() => changeLab(null)} />
     {locked && <SwitchLockScreen clock={clock} play={play} onUnlock={() => setLocked(false)} />}
     <ToolDialog tool={tool} onChange={changeTool} onConnected={setConnected} releases={releases} onReleases={setReleases} />
+    <WorkspaceSettingsDialog open={settingsOpen} onOpenChange={(open) => { setSettingsOpen(open); if (!open) play('close'); }} settings={settings} onChange={setSettings} onSound={() => play('launch')} onReplay={() => { setSettingsOpen(false); setStartupKey((key) => key + 1); setStartup(true); }} />
+    {startup && <StartupSplash key={startupKey} onComplete={() => setStartup(false)} />}
   </div>;
 }
 
