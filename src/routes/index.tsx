@@ -7,6 +7,7 @@ import { SwitchAudio, type UiSound } from '@/lib/switch-os';
 import { WorkspaceSettingsDialog } from '@/components/workspace-settings';
 import { StartupSplash } from '@/components/startup-splash';
 import { defaultSettings, formatWorkspaceClock } from '@/lib/workspace-settings';
+import { useWorkspaceMotion } from '@/hooks/use-workspace-motion';
 import { Github, Search } from 'lucide-react';
 import { REPO_URL } from '@/lib/site';
 import { ArrowDownToLine, ArrowRight, BookOpen, Box, Cable, ChevronRight, CircleCheck, CircleHelp, Code2, Download, ExternalLink, FileArchive, FolderOpen, Gamepad2, HardDrive, Heart, House, Image, Info, ScanSearch, TriangleAlert, Menu, MonitorPlay,  Radio, Rocket, ShieldCheck, SlidersHorizontal, Sparkles, Usb, Wifi, X, Zap } from 'lucide-react';
@@ -42,6 +43,7 @@ const tools = [
 ] as const;
 
 function Index() {
+  useWorkspaceMotion();
   const [tool, setTool] = useState<ToolId | null>(null);
   const [lab, setLab] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -88,7 +90,7 @@ function Index() {
   }, [muted, settings.hoverSounds, settings.volume]);
   useEffect(() => { const tick = () => setClock(formatWorkspaceClock(new Date(), settings)); tick(); const t = setInterval(tick, 1000); return () => clearInterval(t); }, [settings.hour12, settings.seconds]);
   function jump(id: string) { setActive(id); setMenuOpen(false); }
-  return <div className="app-shell" id="overview">
+  return <div className="app-shell" id="overview" data-background-paused={startup || settingsOpen || locked || tool !== null || lab !== null}>
     <div className="workspace-ambient" aria-hidden="true" />
     {menuOpen && <div className="sidebar-shade" onClick={() => setMenuOpen(false)} />}
     <aside inert={startup} className={`sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">

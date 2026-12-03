@@ -1,4 +1,4 @@
-export const SPLASH_DURATION_MS = 3000;
+export const SPLASH_DURATION_MS = 6000;
 export const workspaceThemes = [
   { id: 'black', name: 'Basic Black', detail: 'Classic charcoal', style: 'quiet' },
   { id: 'white', name: 'Basic White', detail: 'Crisp & clean', style: 'quiet' },

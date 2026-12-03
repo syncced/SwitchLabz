@@ -54,4 +54,5 @@ use the editor.
 - Switch OS controls live in src/components/switch-os.tsx with browser-only audio and tested unlock/input logic in src/lib/switch-os.ts; why: keeps console interactions reusable and SSR-safe.
 - Theme switches use root semantic token overrides for both page and portal dialogs; why: Basic White and Basic Black must stay consistent across tools.
 - Workspace preferences are session-only React state defined in workspace-settings.ts, with settings and startup in reusable components; why: personalization never needs an account or changes console data.
-- Startup completes on a tested three-second timer independently of interactions; why: opening animation cannot trap visitors or prolong itself.
+- Startup completes on a tested six-second timer independently of interactions; why: opening animation cannot trap visitors or prolong itself.
+- Decorative motion suspends offscreen, behind overlays and in hidden browser tabs; pointer parallax uses one requestAnimationFrame write per frame; why: retain visible motion without spending rendering work on hidden content.
