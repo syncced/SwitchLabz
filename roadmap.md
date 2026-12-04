@@ -1,8 +1,8 @@
 # SwitchLab
 
 ## Current improvements
-- [ ] Expand startup to six seconds with controller pulses, palette changes and staged screen animations.
-- [ ] Reduce hidden animation work and polish motion without changing the overall design; verify desktop/mobile and reduced motion.
+- [x] Expand startup to six seconds with controller pulses, palette changes and staged screen animations.
+- [x] Reduce hidden animation work and polish motion without changing the overall design; verify desktop/mobile and reduced motion. Verified at 1308×587 and 390×844.
 - [x] Add six themes and a tabbed settings icon next to Wi-Fi, with an elevated clock.
 - [x] Refine motion and add a three-second interactive startup; settings, replay and mobile layouts browser-verified; all 47 tests pass. Preferences last for this visit only.
 - [x] Prevent automatic simulator dismissal, including Escape and clicking outside; retain the explicit close icon. Browser-verified in all three modes.
