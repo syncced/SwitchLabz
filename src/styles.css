@@ -3,6 +3,40 @@
 @import "tw-animate-css";
 @custom-variant dark (&:is(.dark *));
 
+:root { --google-button-surface: #131314; --google-button-border: #8e918f; --google-button-ink: #e3e3e3; }
+:root[data-switch-theme="white"], :root[data-switch-theme="mint"] { --google-button-surface: #ffffff; --google-button-border: #747775; --google-button-ink: #1f1f1f; }
+.account-page { min-height: 100dvh; display: grid; place-items: center; padding: 32px 20px; background: var(--background); }
+.account-page-content { width: min(100%, 380px); display: flex; flex-direction: column; gap: 18px; }
+.account-page-content h1 { font-size: 30px; font-weight: 750; }
+.account-form, .account-fields { display: flex; flex-direction: column; gap: 15px; width: 100%; }
+.account-fields label { display: flex; flex-direction: column; gap: 7px; font-size: 12px; font-weight: 550; }
+.account-fields input { height: 40px; font-weight: 400; }
+.account-password { position: relative; }
+.account-password input { padding-right: 44px; }
+.account-password button { position: absolute; right: 3px; top: 3px; height: 34px; width: 34px; }
+.account-social { display: grid; gap: 10px; }
+.account-social button { height: 40px; font-size: 14px; }
+.google-sign-in, .google-sign-in:hover { background: var(--google-button-surface); border-color: var(--google-button-border); color: var(--google-button-ink); padding-inline: 12px; gap: 10px; }
+.google-sign-in svg { width: 18px; height: 18px; }
+.account-divider { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted-foreground); }
+.account-divider::before, .account-divider::after { content: ''; height: 1px; flex: 1; background: var(--border); }
+.account-forgot { height: 24px; align-self: center; font-size: 12px; }
+.account-heading { display: flex; align-items: center; gap: 12px; padding-right: 10px; }
+.account-heading h2 { font-size: 20px; }
+.account-heading p { margin-top: 6px; font-size: 12px; line-height: 1.5; }
+.account-avatar { height: 42px; width: 42px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: var(--muted); color: var(--sw-cyan); }
+.modal-tool.account-dialog { width: min(460px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 28px; overflow-y: auto; }
+.account-required > button:last-child { display: none; }
+.account-delay { font-size: 13px; }
+.account-notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px; background: var(--muted); border-radius: 6px; font-size: 13px; line-height: 1.5; }
+.account-notice svg { flex-shrink: 0; }
+.account-role { display: flex; gap: 8px; flex-direction: column; color: var(--sw-cyan); font-size: 12px; font-weight: 650; }
+.account-role span { color: var(--muted-foreground); font-weight: 400; overflow-wrap: anywhere; }
+.account-security { border-top: 1px solid var(--border); padding-top: 14px; }
+.account-security summary { font-size: 12px; cursor: pointer; padding-bottom: 12px; }
+.account-access-button { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; }
+@media (max-width: 580px) { .topbar-right { gap: 6px; } .account-access-button { width: 28px; } .modal-tool.account-dialog { padding: 24px 20px; } }
+
 @theme inline {
   --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;

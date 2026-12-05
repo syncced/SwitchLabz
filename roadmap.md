@@ -1,6 +1,10 @@
 # SwitchLab
 
 ## Current improvements
+- [ ] Add sign-in, sign-up, recovery and private username/profile editing.
+- [ ] Create the requested username-only developer account securely (no password in source).
+- [ ] Add a 24-hour guest skip; never interrupt an open simulator when it expires.
+- [ ] Verify real account access, profile persistence, sign-out and guest expiry.
 - [x] Expand startup to six seconds with controller pulses, palette changes and staged screen animations.
 - [x] Reduce hidden animation work and polish motion without changing the overall design; verify desktop/mobile and reduced motion. Verified at 1308×587 and 390×844.
 - [x] Add six themes and a tabbed settings icon next to Wi-Fi, with an elevated clock.

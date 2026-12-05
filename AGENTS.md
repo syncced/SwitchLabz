@@ -56,3 +56,5 @@ use the editor.
 - Workspace preferences are session-only React state defined in workspace-settings.ts, with settings and startup in reusable components; why: personalization never needs an account or changes console data.
 - Startup completes on a tested six-second timer independently of interactions; why: opening animation cannot trap visitors or prolong itself.
 - Decorative motion suspends offscreen, behind overlays and in hidden browser tabs; pointer parallax uses one requestAnimationFrame write per frame; why: retain visible motion without spending rendering work on hidden content.
+- Auth state has one root provider/subscriber; profiles use owner-only RLS and roles use a service-written separate table; why: session freshness must not expose other users or permit privilege escalation.
+- Guest postponement is a browser-only prompt preference, never an authorization token; defer expiry prompts behind active tools; why: public tools remain usable and simulator sessions must never auto-close.

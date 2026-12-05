@@ -8,6 +8,7 @@ import { WorkspaceSettingsDialog } from '@/components/workspace-settings';
 import { StartupSplash } from '@/components/startup-splash';
 import { defaultSettings, formatWorkspaceClock } from '@/lib/workspace-settings';
 import { useWorkspaceMotion } from '@/hooks/use-workspace-motion';
+import { AccountWorkspace } from '@/components/account-workspace';
 import { Github, Search } from 'lucide-react';
 import { REPO_URL } from '@/lib/site';
 import { ArrowDownToLine, ArrowRight, BookOpen, Box, Cable, ChevronRight, CircleCheck, CircleHelp, Code2, Download, ExternalLink, FileArchive, FolderOpen, Gamepad2, HardDrive, Heart, House, Image, Info, ScanSearch, TriangleAlert, Menu, MonitorPlay,  Radio, Rocket, ShieldCheck, SlidersHorizontal, Sparkles, Usb, Wifi, X, Zap } from 'lucide-react';
@@ -54,6 +55,7 @@ function Index() {
   const [clock, setClock] = useState('');
   const [settings, setSettings] = useState({ ...defaultSettings });
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [startup, setStartup] = useState(true);
   const [startupKey, setStartupKey] = useState(0);
   const muted = settings.muted;
@@ -90,7 +92,7 @@ function Index() {
   }, [muted, settings.hoverSounds, settings.volume]);
   useEffect(() => { const tick = () => setClock(formatWorkspaceClock(new Date(), settings)); tick(); const t = setInterval(tick, 1000); return () => clearInterval(t); }, [settings.hour12, settings.seconds]);
   function jump(id: string) { setActive(id); setMenuOpen(false); }
-  return <div className="app-shell" id="overview" data-background-paused={startup || settingsOpen || locked || tool !== null || lab !== null}>
+  return <div className="app-shell" id="overview" data-background-paused={startup || settingsOpen || accountOpen || locked || tool !== null || lab !== null}>
     <div className="workspace-ambient" aria-hidden="true" />
     {menuOpen && <div className="sidebar-shade" onClick={() => setMenuOpen(false)} />}
     <aside inert={startup} className={`sidebar ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
@@ -117,7 +119,7 @@ function Index() {
       <header className="topbar">
         <Button size="icon" variant="ghost" className="menu-toggle" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</Button>
         <div className="breadcrumb"><House /><span>Workspace</span><ChevronRight /><strong>Overview</strong>{REPO_URL ? <a href={REPO_URL} target="_blank" rel="noreferrer" className="repo-link" aria-label="View SwitchLab source on GitHub" title="View source on GitHub"><Github size={16} /></a> : <span className="repo-link is-pending" title="GitHub repository coming soon" aria-label="GitHub repository coming soon"><Github size={16} /></span>}</div>
-        <div className="topbar-right"><SwitchStatus clock={clock} muted={muted} online={online} onSettings={() => { play('launch'); setSettingsOpen(true); }} onMute={() => { if (muted) { audio.current ??= new SwitchAudio(); void audio.current.play('launch', false, settings.volume); } setSettings({ ...settings, muted: !muted }); }} /><span className="local-label"><span className={`status-dot ${connected ? '' : 'offline'}`} />{connected ? 'HTTP server reached' : 'No console connected'}</span><Button variant="outline" className="connect-button" onClick={() => changeTool('connect')}><Cable />Connect Switch</Button><a href="#faq" aria-label="Help and frequently asked questions" className="hidden sm:block text-muted-foreground"><CircleHelp size={17} /></a></div>
+        <div className="topbar-right"><SwitchStatus clock={clock} muted={muted} online={online} onSettings={() => { play('launch'); setSettingsOpen(true); }} onMute={() => { if (muted) { audio.current ??= new SwitchAudio(); void audio.current.play('launch', false, settings.volume); } setSettings({ ...settings, muted: !muted }); }} /><AccountWorkspace busy={startup || settingsOpen || locked || tool !== null || lab !== null} onOpenChange={setAccountOpen} /><span className="local-label"><span className={`status-dot ${connected ? '' : 'offline'}`} />{connected ? 'HTTP server reached' : 'No console connected'}</span><Button variant="outline" className="connect-button" onClick={() => changeTool('connect')}><Cable />Connect Switch</Button><a href="#faq" aria-label="Help and frequently asked questions" className="hidden sm:block text-muted-foreground"><CircleHelp size={17} /></a></div>
       </header>
       <main className="main-content">
         <section className="hero lock-hero" aria-label="Welcome to SwitchLab">
